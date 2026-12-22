@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import { ProductVisual } from './ProductVisual';
 import { CategoryLogo } from './CategoryLogo';
 import { HeroSlider } from './HeroSlider';
@@ -83,18 +83,7 @@ export function StorefrontClient({
                 '';
 
               return (
-                <motion.div
-                  key={cat.id}
-                  initial={{ opacity: 0, y: 14 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={VIEWPORT_ONCE}
-                  transition={{
-                    duration: 0.36,
-                    delay: Math.min(idx * 0.045, 0.25),
-                    ease: EASE_EDITORIAL,
-                  }}
-                  className="category-square-card"
-                >
+                <div key={cat.id} className="category-square-card">
                   <Link
                     href={`/categories/${encodeURIComponent(cat.slug)}`}
                     style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%' }}
@@ -126,7 +115,7 @@ export function StorefrontClient({
                     </div>
                     <span className="category-square-name">{cat.name}</span>
                   </Link>
-                </motion.div>
+                </div>
               );
             })}
           </HorizontalScroller>
@@ -213,48 +202,36 @@ export function StorefrontClient({
               </button>
             </motion.div>
           ) : (
-            <motion.div className="product-grid" layout>
-              <AnimatePresence mode="popLayout">
-                {filteredProducts.map((product, idx) => {
-                  const outOfStock = Number(product.stock) <= 0;
-                  const lowStock = !outOfStock && Number(product.stock) <= 5;
-                  const discountPct = getDiscountPercent(product.price, product.compare_at_price);
+            <div className="product-grid">
+              {filteredProducts.map((product) => {
+                const outOfStock = Number(product.stock) <= 0;
+                const lowStock = !outOfStock && Number(product.stock) <= 5;
+                const discountPct = getDiscountPercent(product.price, product.compare_at_price);
+                const productHref = `/products/${encodeURIComponent(String(product.slug || product.id))}`;
 
-                  return (
-                    <motion.article
-                      key={product.id}
-                      layout
-                      className="product-card"
-                      initial={{ opacity: 0, y: 16, scale: 0.98 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.95 }}
-                      transition={{
-                        duration: 0.34,
-                        delay: Math.min(idx * 0.03, 0.18),
-                        ease: EASE_EDITORIAL,
-                      }}
+                return (
+                  <article key={product.id} className="product-card">
+                    <button
+                      type="button"
+                      className="product-card-media-link product-card-media-btn"
+                      aria-label={`${product.name} — কুইক ভিউ দেখুন`}
+                      onClick={() => setQuickViewProduct(product)}
                     >
-                      <button
-                        type="button"
-                        className="product-card-media-link product-card-media-btn"
-                        aria-label={`${product.name} — কুইক ভিউ দেখুন`}
-                        onClick={() => setQuickViewProduct(product)}
-                      >
-                        <ProductVisual
-                          product={product}
-                          sizes="(max-width: 720px) 50vw, (max-width: 1360px) 25vw, 20vw"
-                        />
-                        {discountPct > 0 && (
-                          <span className="product-discount-badge tabular">
-                            -{toBanglaDigits(discountPct)}% ছাড়
-                          </span>
-                        )}
-                      </button>
+                      <ProductVisual
+                        product={product}
+                        sizes="(max-width: 720px) 50vw, (max-width: 1360px) 25vw, 20vw"
+                      />
+                      {discountPct > 0 && (
+                        <span className="product-discount-badge tabular">
+                          -{toBanglaDigits(discountPct)}% ছাড়
+                        </span>
+                      )}
+                    </button>
 
-                      <div className="product-card-body">
-                        <h3 className="product-card-title">
-                          <Link href={`/products/${product.id}`}>{product.name}</Link>
-                        </h3>
+                    <div className="product-card-body">
+                      <h3 className="product-card-title">
+                        <Link href={productHref}>{product.name}</Link>
+                      </h3>
 
                         <div className="product-card-footer">
                           <div className="product-price-block">
@@ -291,11 +268,10 @@ export function StorefrontClient({
                           <ProductCartControl product={product} />
                         </div>
                       </div>
-                    </motion.article>
+                    </article>
                   );
                 })}
-              </AnimatePresence>
-            </motion.div>
+            </div>
           )}
         </div>
       </section>

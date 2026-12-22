@@ -92,7 +92,10 @@ export function ProductQuickViewModal({ product, currency = '৳', onClose }) {
                 </div>
 
                 <h2 id="quick-view-title" className="quick-view-title">
-                  <Link href={`/products/${product.id}`} onClick={onClose}>
+                  <Link
+                    href={`/products/${encodeURIComponent(String(product.slug || product.id))}`}
+                    onClick={onClose}
+                  >
                     {product.name}
                   </Link>
                 </h2>
@@ -128,7 +131,7 @@ export function ProductQuickViewModal({ product, currency = '৳', onClose }) {
                   </div>
                   <motion.div whileTap={{ scale: 0.97 }} transition={SPRING_SNAPPY}>
                     <Link
-                      href={`/products/${product.id}`}
+                      href={`/products/${encodeURIComponent(String(product.slug || product.id))}`}
                       className="btn btn-primary quick-view-detail-btn"
                       onClick={onClose}
                     >

@@ -53,8 +53,11 @@ import {
   computePayoutDeduction,
   formatCurrency,
   isSafeImageUrl,
+  slugify,
   toBanglaDigits,
+  validateAsciiSlugInput,
 } from '@/lib/commerce';
+import { buildAdminHeaders } from '@/lib/adminClient';
 
 function downloadCsvFile(filename, csvContent) {
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -119,7 +122,12 @@ function formatBanglaDate(isoString) {
 }
 
 export function AdminDashboardClient({ initialSettings }) {
-  const [authStatus, setAuthStatus] = useState({ loading: true, hasAdmin: true });
+  const [authStatus, setAuthStatus] = useState({
+    loading: true,
+    hasAdmin: true,
+    sessionConfigured: true,
+  });
+  const [authenticated, setAuthenticated] = useState(false);
   const [token, setToken] = useState('');
   const [adminUser, setAdminUser] = useState(null);
 
@@ -152,6 +160,8 @@ export function AdminDashboardClient({ initialSettings }) {
   // Category tab
   const [editingCategoryId, setEditingCategoryId] = useState(null);
   const [catName, setCatName] = useState('');
+  const [catSlug, setCatSlug] = useState('');
+  const [catSlugTouched, setCatSlugTouched] = useState(false);
   const [catDesc, setCatDesc] = useState('');
   const [catOrder, setCatOrder] = useState('1');
   const [catIcon, setCatIcon] = useState('Package');
@@ -163,6 +173,8 @@ export function AdminDashboardClient({ initialSettings }) {
   const [editingSubId, setEditingSubId] = useState(null);
   const [subCatId, setSubCatId] = useState('');
   const [subName, setSubName] = useState('');
+  const [subSlug, setSubSlug] = useState('');
+  const [subSlugTouched, setSubSlugTouched] = useState(false);
   const [subIcon, setSubIcon] = useState('Tag');
   const [subLogoUrl, setSubLogoUrl] = useState('');
   const [subSaving, setSubSaving] = useState(false);
@@ -257,6 +269,26 @@ export function AdminDashboardClient({ initialSettings }) {
   }
 
   useEffect(() => {
+    const brand = siteName || 'পাইকারি বাজার';
+    let nextTitle = `অ্যাডমিন প্যানেল — ${brand}`;
+    if (!authenticated) {
+      if (!authStatus.loading) {
+        nextTitle = `${authStatus.hasAdmin ? 'অ্যাডমিন লগইন' : 'অ্যাডমিন সেটআপ'} — ${brand}`;
+      }
+    } else {
+      const tabTitle = TAB_LABELS[activeTab] || 'অ্যাডমিন প্যানেল';
+      nextTitle = `${tabTitle} — অ্যাডমিন | ${brand}`;
+    }
+    document.title = nextTitle;
+    const timer = window.setTimeout(() => {
+      if (document.title !== nextTitle) {
+        document.title = nextTitle;
+      }
+    }, 50);
+    return () => window.clearTimeout(timer);
+  }, [authenticated, authStatus.loading, authStatus.hasAdmin, activeTab, siteName]);
+
+  useEffect(() => {
     if (!sidebarOpen) return undefined;
     const onKeyDown = (e) => {
       if (e.key === 'Escape') setSidebarOpen(false);
@@ -265,19 +297,28 @@ export function AdminDashboardClient({ initialSettings }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [sidebarOpen]);
 
-  // Load initial admin setup status (no synchronous setState inside effect)
+  // Load initial admin setup & cookie session status (persisted for 15 days)
   useEffect(() => {
     let cancelled = false;
-    fetch('/api/admin/status', { cache: 'no-store' })
+    fetch('/api/admin/status', { cache: 'no-store', credentials: 'same-origin' })
       .then((res) => res.json())
       .then((data) => {
-        if (!cancelled) {
-          setAuthStatus({ loading: false, hasAdmin: Boolean(data?.hasAdmin) });
+        if (cancelled) return;
+        const isAuthed = Boolean(data?.authenticated && data?.admin);
+        setAuthStatus({
+          loading: false,
+          hasAdmin: Boolean(data?.hasAdmin),
+          sessionConfigured: data?.sessionConfigured !== false,
+        });
+        if (isAuthed) {
+          setAdminUser(data.admin);
+          setLoadingData(true);
+          setAuthenticated(true);
         }
       })
       .catch(() => {
         if (!cancelled) {
-          setAuthStatus({ loading: false, hasAdmin: true });
+          setAuthStatus({ loading: false, hasAdmin: true, sessionConfigured: true });
         }
       });
     return () => {
@@ -285,11 +326,11 @@ export function AdminDashboardClient({ initialSettings }) {
     };
   }, []);
 
-  // Load dashboard data whenever bearer token becomes available
+  // Load dashboard data whenever admin session becomes active
   useEffect(() => {
-    if (!token) return;
+    if (!authenticated) return;
     let cancelled = false;
-    const headers = { Authorization: `Bearer ${token}` };
+    const headers = buildAdminHeaders(token);
 
     const urls = [
       '/api/admin/overview',
@@ -305,7 +346,7 @@ export function AdminDashboardClient({ initialSettings }) {
 
     Promise.all(
       urls.map((url) =>
-        fetch(url, { headers, cache: 'no-store' }).then(async (r) => ({
+        fetch(url, { headers, credentials: 'same-origin', cache: 'no-store' }).then(async (r) => ({
           status: r.status,
           data: await r.json().catch(() => ({})),
         }))
@@ -365,7 +406,7 @@ export function AdminDashboardClient({ initialSettings }) {
       cancelled = true;
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token]);
+  }, [authenticated]);
 
   function handleUnauthorized(msg) {
     handleLogout();
@@ -375,12 +416,14 @@ export function AdminDashboardClient({ initialSettings }) {
   }
 
   async function adminFetch(url, options = {}) {
-    const activeToken = options.token || token;
-    const headers = {
-      ...(options.headers || {}),
-      Authorization: `Bearer ${activeToken}`,
-    };
-    const res = await fetch(url, { ...options, headers, cache: 'no-store' });
+    const activeToken = options.token !== undefined ? options.token : token;
+    const headers = buildAdminHeaders(activeToken, options.headers || {});
+    const res = await fetch(url, {
+      ...options,
+      headers,
+      credentials: 'same-origin',
+      cache: 'no-store',
+    });
     const data = await res.json().catch(() => ({}));
     if (res.status === 401) {
       handleUnauthorized(data?.error);
@@ -390,7 +433,7 @@ export function AdminDashboardClient({ initialSettings }) {
   }
 
   async function refreshDashboardData(activeToken = token) {
-    if (!activeToken) return;
+    if (!authenticated && !activeToken) return;
     const urls = [
       '/api/admin/overview',
       '/api/admin/products',
@@ -458,7 +501,11 @@ export function AdminDashboardClient({ initialSettings }) {
 
       const res = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+        },
         body: JSON.stringify(body),
       });
       const data = await res.json();
@@ -469,9 +516,10 @@ export function AdminDashboardClient({ initialSettings }) {
       }
 
       setAdminUser(data.admin);
-      setAuthStatus({ loading: false, hasAdmin: true });
+      setAuthStatus({ loading: false, hasAdmin: true, sessionConfigured: true });
       setLoadingData(true);
-      setToken(data.token);
+      setToken(data.token || '');
+      setAuthenticated(true);
       setAuthPassword('');
     } catch {
       setAuthError('নেটওয়ার্ক সমস্যা হয়েছে। আবার চেষ্টা করুন।');
@@ -480,7 +528,19 @@ export function AdminDashboardClient({ initialSettings }) {
     }
   }
 
-  function handleLogout() {
+  async function handleLogout(options = {}) {
+    if (options?.skipRemote !== true) {
+      try {
+        await fetch('/api/admin/logout', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        });
+      } catch {
+        // Ignore network errors when clearing logout cookie
+      }
+    }
+    setAuthenticated(false);
     setToken('');
     setAdminUser(null);
     setOverview(null);
@@ -560,6 +620,8 @@ export function AdminDashboardClient({ initialSettings }) {
   function resetCategoryForm() {
     setEditingCategoryId(null);
     setCatName('');
+    setCatSlug('');
+    setCatSlugTouched(false);
     setCatDesc('');
     setCatOrder(String(categories.length + 1));
     setCatIcon('Package');
@@ -569,6 +631,8 @@ export function AdminDashboardClient({ initialSettings }) {
   function startEditCategory(cat) {
     setEditingCategoryId(cat.id);
     setCatName(cat.name || '');
+    setCatSlug(cat.slug || '');
+    setCatSlugTouched(true);
     setCatDesc(cat.description || '');
     setCatOrder(String(cat.display_order ?? 0));
     setCatIcon(cat.logo_icon || 'Package');
@@ -577,6 +641,11 @@ export function AdminDashboardClient({ initialSettings }) {
 
   async function handleSaveCategory(e) {
     e.preventDefault();
+    const slugCheck = validateAsciiSlugInput(catSlug);
+    if (!slugCheck.ok) {
+      showToast('error', slugCheck.error);
+      return;
+    }
     setCatSaving(true);
     try {
       const isEdit = Boolean(editingCategoryId);
@@ -588,6 +657,7 @@ export function AdminDashboardClient({ initialSettings }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: catName,
+          slug: catSlug.trim(),
           description: catDesc,
           display_order: Number(catOrder) || 0,
           logo_icon: catIcon,
@@ -633,6 +703,8 @@ export function AdminDashboardClient({ initialSettings }) {
   function resetSubcategoryForm() {
     setEditingSubId(null);
     setSubName('');
+    setSubSlug('');
+    setSubSlugTouched(false);
     setSubIcon('Tag');
     setSubLogoUrl('');
   }
@@ -641,12 +713,19 @@ export function AdminDashboardClient({ initialSettings }) {
     setEditingSubId(sub.id);
     setSubCatId(String(sub.category_id));
     setSubName(sub.name || '');
+    setSubSlug(sub.slug || '');
+    setSubSlugTouched(true);
     setSubIcon(sub.logo_icon || 'Tag');
     setSubLogoUrl(sub.logo_url || '');
   }
 
   async function handleSaveSubcategory(e) {
     e.preventDefault();
+    const slugCheck = validateAsciiSlugInput(subSlug);
+    if (!slugCheck.ok) {
+      showToast('error', slugCheck.error);
+      return;
+    }
     setSubSaving(true);
     try {
       const isEdit = Boolean(editingSubId);
@@ -659,6 +738,7 @@ export function AdminDashboardClient({ initialSettings }) {
         body: JSON.stringify({
           category_id: Number(subCatId),
           name: subName,
+          slug: subSlug.trim(),
           logo_icon: subIcon,
           logo_url: subLogoUrl,
         }),
@@ -1061,7 +1141,7 @@ export function AdminDashboardClient({ initialSettings }) {
   /* =====================
      AUTH SCREEN
      ===================== */
-  if (!token) {
+  if (!authenticated) {
     return (
       <div className="admin-auth-shell">
         <motion.div
@@ -1113,6 +1193,19 @@ export function AdminDashboardClient({ initialSettings }) {
           </div>
 
           <AnimatePresence initial={false}>
+            {!authStatus.loading && !authStatus.sessionConfigured && (
+              <motion.div
+                className="alert-box is-error"
+                role="alert"
+                style={{ marginBottom: '16px' }}
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2 }}
+              >
+                সার্ভার এনভায়রনমেন্টে <code>ADMIN_SESSION_SECRET</code> কনফিগার করা নেই। এনভায়রনমেন্ট ভ্যারিয়েবলে কমপক্ষে ১৬ অক্ষরের সিক্রেট যোগ করুন।
+              </motion.div>
+            )}
             {authError && (
               <motion.div
                 className="alert-box is-error"
@@ -1675,7 +1768,14 @@ export function AdminDashboardClient({ initialSettings }) {
                           type="text"
                           className="field-input"
                           value={catName}
-                          onChange={(e) => setCatName(e.target.value)}
+                          onChange={(e) => {
+                            const nextName = e.target.value;
+                            setCatName(nextName);
+                            if (!editingCategoryId && !catSlugTouched) {
+                              const ascii = slugify(nextName);
+                              setCatSlug(ascii.length >= 2 ? ascii : '');
+                            }
+                          }}
                           required
                           placeholder="যেমন: লাইটিং"
                         />
@@ -1692,6 +1792,28 @@ export function AdminDashboardClient({ initialSettings }) {
                           onChange={(e) => setCatOrder(e.target.value)}
                         />
                       </div>
+                    </div>
+
+                    <div className="field-group">
+                      <label htmlFor="cat_slug" className="field-label">
+                        ইউআরএল স্লাগ (Slug — ইংরেজিতে) <span className="field-optional">(ঐচ্ছিক)</span>
+                      </label>
+                      <input
+                        id="cat_slug"
+                        type="text"
+                        className="field-input"
+                        value={catSlug}
+                        onChange={(e) => {
+                          setCatSlugTouched(true);
+                          setCatSlug(e.target.value);
+                        }}
+                        placeholder="যেমন: lighting বা home-decor"
+                      />
+                      <span style={{ fontSize: '12px', color: 'var(--ink-muted)' }}>
+                        লিংক:{' '}
+                        <code>/categories/{slugify(catSlug) || 'auto-cat-slug'}</code> — খালি রাখলে
+                        স্বয়ংক্রিয় ইংরেজি স্লাগ তৈরি হবে (বাংলা নাম স্লাগ হবে না)।
+                      </span>
                     </div>
 
                     <div className="field-group">
@@ -1718,7 +1840,7 @@ export function AdminDashboardClient({ initialSettings }) {
                         className="field-input"
                         value={catLogoUrl}
                         onChange={(e) => setCatLogoUrl(e.target.value)}
-                        placeholder="https://... অথবা /images/..."
+                        placeholder="https://example.com/category.jpg"
                       />
                     </div>
 
@@ -1751,7 +1873,7 @@ export function AdminDashboardClient({ initialSettings }) {
                           <div style={{ minWidth: 0 }}>
                             <div style={{ fontWeight: 700 }}>{cat.name}</div>
                             <div style={{ fontSize: '12.5px', color: 'var(--ink-muted)' }} className="tabular">
-                              {toBanglaDigits(cat.product_count ?? 0)}টি পণ্য ·{' '}
+                              <code>/{cat.slug}</code> · {toBanglaDigits(cat.product_count ?? 0)}টি পণ্য ·{' '}
                               {toBanglaDigits((cat.subcategories || []).length)}টি সাব-ক্যাটাগরি
                             </div>
                           </div>
@@ -1835,11 +1957,40 @@ export function AdminDashboardClient({ initialSettings }) {
                           type="text"
                           className="field-input"
                           value={subName}
-                          onChange={(e) => setSubName(e.target.value)}
+                          onChange={(e) => {
+                            const nextName = e.target.value;
+                            setSubName(nextName);
+                            if (!editingSubId && !subSlugTouched) {
+                              const ascii = slugify(nextName);
+                              setSubSlug(ascii.length >= 2 ? ascii : '');
+                            }
+                          }}
                           required
                           placeholder="যেমন: টেবিল ল্যাম্প"
                         />
                       </div>
+                    </div>
+
+                    <div className="field-group">
+                      <label htmlFor="sub_slug" className="field-label">
+                        ইউআরএল স্লাগ (Slug — ইংরেজিতে) <span className="field-optional">(ঐচ্ছিক)</span>
+                      </label>
+                      <input
+                        id="sub_slug"
+                        type="text"
+                        className="field-input"
+                        value={subSlug}
+                        onChange={(e) => {
+                          setSubSlugTouched(true);
+                          setSubSlug(e.target.value);
+                        }}
+                        placeholder="যেমন: table-lamp"
+                      />
+                      <span style={{ fontSize: '12px', color: 'var(--ink-muted)' }}>
+                        লিংক:{' '}
+                        <code>?sub={slugify(subSlug) || 'auto-sub-slug'}</code> — খালি রাখলে
+                        স্বয়ংক্রিয় ইংরেজি স্লাগ তৈরি হবে (বাংলা নাম স্লাগ হবে না)।
+                      </span>
                     </div>
 
                     <div className="field-group">
@@ -1852,7 +2003,7 @@ export function AdminDashboardClient({ initialSettings }) {
                         className="field-input"
                         value={subLogoUrl}
                         onChange={(e) => setSubLogoUrl(e.target.value)}
-                        placeholder="https://... অথবা /images/..."
+                        placeholder="https://example.com/subcategory.jpg"
                       />
                     </div>
 
@@ -1884,7 +2035,7 @@ export function AdminDashboardClient({ initialSettings }) {
                             <div style={{ minWidth: 0 }}>
                               <div style={{ fontWeight: 600 }}>{sub.name}</div>
                               <div style={{ fontSize: '12.5px', color: 'var(--ink-muted)' }}>
-                                {cat.name} ·{' '}
+                                <code>/{sub.slug}</code> · {cat.name} ·{' '}
                                 <span className="tabular">
                                   {toBanglaDigits(sub.product_count ?? 0)}টি পণ্য
                                 </span>
@@ -2252,7 +2403,7 @@ export function AdminDashboardClient({ initialSettings }) {
                       className="field-input"
                       value={settingsForm.logo_url || ''}
                       onChange={(e) => updateSettingField('logo_url', e.target.value)}
-                      placeholder="https://... বা /images/logo.png"
+                      placeholder="https://example.com/logo.png"
                     />
                     <span className="field-optional" style={{ fontSize: '12px' }}>
                       হেডার, ফুটার, অ্যাডমিন সাইডবার ও চালানে এই লোগো প্রদর্শিত হবে।
@@ -2280,7 +2431,7 @@ export function AdminDashboardClient({ initialSettings }) {
                       className="field-input"
                       value={settingsForm.favicon_url || ''}
                       onChange={(e) => updateSettingField('favicon_url', e.target.value)}
-                      placeholder="https://... বা /images/favicon.png"
+                      placeholder="https://example.com/favicon.png"
                     />
                     <span className="field-optional" style={{ fontSize: '12px' }}>
                       ব্রাউজার ট্যাবের আইকন হিসেবে ব্যবহৃত হবে (বর্গাকার ছবি উত্তম)।
@@ -2309,7 +2460,7 @@ export function AdminDashboardClient({ initialSettings }) {
                     className="field-input"
                     value={settingsForm.social_preview_url || ''}
                     onChange={(e) => updateSettingField('social_preview_url', e.target.value)}
-                    placeholder="https://... বা /assets/aistudio/..."
+                    placeholder="https://example.com/banner.jpg"
                   />
                   <span className="field-optional" style={{ fontSize: '12px' }}>
                     ফেসবুক, হোয়াটসঅ্যাপ বা মেসেঞ্জারে ওয়েবসাইটের লিংক শেয়ার করলে এই ব্যানার প্রিভিউ হিসেবে দেখাবে (১২০০×৬৩০ রেকমেন্ডেড)।
@@ -2823,7 +2974,7 @@ function HeroSlidesTabView({
               className="field-input"
               value={imageUrl}
               onChange={(e) => onChangeImageUrl(e.target.value)}
-              placeholder="/images/hero-interior.jpg অথবা https://..."
+              placeholder="https://example.com/banner.jpg"
               required
             />
           </div>

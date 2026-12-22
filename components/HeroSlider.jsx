@@ -10,7 +10,7 @@ import { isSafeImageUrl, toBanglaDigits } from '@/lib/commerce';
 const FALLBACK_SLIDES = [
   {
     id: 'fallback-1',
-    image_url: '/images/hero-interior.jpg',
+    image_url: '',
     product_id: null,
     product_name: 'পাইকারি বাজার',
   },
@@ -38,7 +38,9 @@ export function HeroSlider({ slides = [] }) {
   const [timerTick, setTimerTick] = useState(0);
 
   const pointerStartX = useRef(0);
+  const pointerStartY = useRef(0);
   const pointerIdRef = useRef(null);
+  const gestureLockRef = useRef('idle');
 
   const currentIdx = slideCount > 0 ? ((activeIndex % slideCount) + slideCount) % slideCount : 0;
 
@@ -64,30 +66,44 @@ export function HeroSlider({ slides = [] }) {
     if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
     pointerIdRef.current = e.pointerId;
     pointerStartX.current = e.clientX;
-    setIsDragging(true);
-    setDragOffset(0);
-    if (e.currentTarget.setPointerCapture) {
-      try {
-        e.currentTarget.setPointerCapture(e.pointerId);
-      } catch {
-        // Ignore capture issues
-      }
+    pointerStartY.current = e.clientY;
+    gestureLockRef.current = e.pointerType === 'mouse' ? 'horizontal' : 'pending';
+    if (e.pointerType === 'mouse') {
+      setIsDragging(true);
+      setDragOffset(0);
     }
   }
 
   function handlePointerMove(e) {
-    if (!isDragging || pointerIdRef.current !== e.pointerId) return;
-    setDragOffset(e.clientX - pointerStartX.current);
+    if (pointerIdRef.current !== e.pointerId || gestureLockRef.current === 'vertical') return;
+    const dx = e.clientX - pointerStartX.current;
+    const dy = e.clientY - pointerStartY.current;
+    if (gestureLockRef.current === 'pending') {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      if (Math.abs(dy) >= Math.abs(dx)) {
+        gestureLockRef.current = 'vertical';
+        pointerIdRef.current = null;
+        return;
+      }
+      gestureLockRef.current = 'horizontal';
+      setIsDragging(true);
+    }
+    if (gestureLockRef.current === 'horizontal') {
+      setDragOffset(dx);
+    }
   }
 
   function finishDrag(e) {
-    if (!isDragging || (pointerIdRef.current !== null && pointerIdRef.current !== e.pointerId)) {
+    if (pointerIdRef.current !== e.pointerId) {
       return;
     }
+    const wasHorizontal = gestureLockRef.current === 'horizontal';
     const delta = e.clientX - pointerStartX.current;
     pointerIdRef.current = null;
+    gestureLockRef.current = 'idle';
     setIsDragging(false);
     setDragOffset(0);
+    if (!wasHorizontal) return;
     if (delta <= -SWIPE_THRESHOLD_PX) {
       goToSlide(currentIdx + 1);
     } else if (delta >= SWIPE_THRESHOLD_PX) {
@@ -118,6 +134,7 @@ export function HeroSlider({ slides = [] }) {
           const hasProduct = Boolean(slide.product_id);
           const productTitle = String(slide.product_name || '').trim();
           const HeadingTag = idx === currentIdx ? 'h1' : 'h2';
+          const slideSrc = typeof slide.image_url === 'string' ? slide.image_url.trim() : '';
 
           const isCurrent = idx === currentIdx;
           return (
@@ -127,14 +144,27 @@ export function HeroSlider({ slides = [] }) {
                 animate={{ scale: isCurrent ? 1 : 1.04 }}
                 transition={{ duration: isCurrent ? 4.8 : 0.6, ease: EASE_EDITORIAL }}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={slide.image_url}
-                  alt={productTitle || `পাইকারি বাজার ব্যানার ${toBanglaDigits(idx + 1)}`}
-                  className="hero-slide-img"
-                  draggable={false}
-                  referrerPolicy="no-referrer"
-                />
+                {slideSrc ? (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={slideSrc}
+                      alt={productTitle || `পাইকারি বাজার ব্যানার ${toBanglaDigits(idx + 1)}`}
+                      className="hero-slide-img"
+                      draggable={false}
+                      referrerPolicy="no-referrer"
+                    />
+                  </>
+                ) : (
+                  <div
+                    className="hero-slide-img"
+                    style={{
+                      background:
+                        'linear-gradient(135deg, #2d0647 0%, #52087f 52%, #7d1fa8 100%)',
+                    }}
+                    aria-hidden="true"
+                  />
+                )}
               </motion.div>
               <div className="hero-slide-scrim" aria-hidden="true" />
               <div className="hero-slide-overlay-wrap container">
@@ -151,7 +181,7 @@ export function HeroSlider({ slides = [] }) {
                     {hasProduct && (
                       <motion.div whileHover={{ y: -1 }} whileTap={{ scale: 0.96 }} transition={SPRING_SNAPPY}>
                         <Link
-                          href={`/products/${slide.product_id}`}
+                          href={`/products/${encodeURIComponent(String(slide.product_slug || slide.product_id))}`}
                           className="btn hero-slide-btn-primary"
                           draggable={false}
                         >

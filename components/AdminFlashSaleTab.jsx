@@ -5,6 +5,7 @@ import { Save, Zap } from 'lucide-react';
 import { motion } from 'motion/react';
 import { FlashSaleBanner } from './FlashSaleBanner';
 import { EASE_EDITORIAL } from './MotionPrimitives';
+import { buildAdminHeaders } from '@/lib/adminClient';
 
 function toLocalDateTimeInput(isoString) {
   const raw = String(isoString || '').trim();
@@ -48,7 +49,8 @@ export function AdminFlashSaleTab({
   useEffect(() => {
     let cancelled = false;
     fetch('/api/admin/flash-sale', {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: buildAdminHeaders(token),
+      credentials: 'same-origin',
       cache: 'no-store',
     })
       .then((res) => res.json().then((data) => ({ res, data })))
@@ -108,10 +110,8 @@ export function AdminFlashSaleTab({
       const endsIso = endsAtInput ? new Date(endsAtInput).toISOString() : '';
       const res = await fetch('/api/admin/flash-sale', {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: 'same-origin',
+        headers: buildAdminHeaders(token, { 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           flash_sale_enabled: enabled,
           flash_sale_badge: badge,

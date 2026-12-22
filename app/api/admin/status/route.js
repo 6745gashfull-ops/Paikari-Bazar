@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getAdminSetupStatus } from '@/lib/repository';
-import { authenticateAdminRequest } from '@/lib/auth';
+import { authenticateAdminRequest, isSessionSecretConfigured } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,6 +11,7 @@ export async function GET(request) {
     return NextResponse.json({
       hasAdmin: status.hasAdmin,
       databaseMode: status.databaseMode,
+      sessionConfigured: isSessionSecretConfigured(),
       authenticated: Boolean(session),
       admin: session
         ? { id: session.sub, name: session.name, username: session.username }

@@ -5,6 +5,7 @@ import { Edit2, Plus, Trash2, Users, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import { EASE_EDITORIAL } from './MotionPrimitives';
 import { formatCurrency, parseAllowedPhones, toBanglaDigits } from '@/lib/commerce';
+import { buildAdminHeaders } from '@/lib/adminClient';
 
 function formatDateInput(iso) {
   if (!iso) return '';
@@ -67,7 +68,8 @@ export function AdminCouponsTab({
   const loadCoupons = useCallback(async () => {
     try {
       const res = await fetch('/api/admin/coupons', {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: buildAdminHeaders(token),
+        credentials: 'same-origin',
         cache: 'no-store',
       });
       const data = await res.json();
@@ -90,7 +92,8 @@ export function AdminCouponsTab({
   useEffect(() => {
     let cancelled = false;
     fetch('/api/admin/coupons', {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: buildAdminHeaders(token),
+      credentials: 'same-origin',
       cache: 'no-store',
     })
       .then((res) => res.json().then((data) => ({ res, data })))
@@ -158,10 +161,8 @@ export function AdminCouponsTab({
 
       const res = await fetch(url, {
         method,
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: 'same-origin',
+        headers: buildAdminHeaders(token, { 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           code,
           discount_type: discountType,
@@ -203,10 +204,8 @@ export function AdminCouponsTab({
     try {
       const res = await fetch(`/api/admin/coupons/${coupon.id}`, {
         method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: 'same-origin',
+        headers: buildAdminHeaders(token, { 'Content-Type': 'application/json' }),
         body: JSON.stringify({ is_active: !coupon.is_active }),
       });
       const data = await res.json();
@@ -229,7 +228,8 @@ export function AdminCouponsTab({
     try {
       const res = await fetch(`/api/admin/coupons/${coupon.id}`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'same-origin',
+        headers: buildAdminHeaders(token),
       });
       const data = await res.json();
       if (res.status === 401) {

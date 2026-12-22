@@ -6,9 +6,9 @@ import { EASE_EDITORIAL } from '@/components/MotionPrimitives';
 export default function Template({ children }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
+      initial={false}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.32, ease: EASE_EDITORIAL }}
+      transition={{ duration: 0.22, ease: EASE_EDITORIAL }}
     >
       {children}
     </motion.div>

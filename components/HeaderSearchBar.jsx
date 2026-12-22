@@ -181,7 +181,7 @@ export function HeaderSearchBar({ currency = '৳' }) {
                       transition={{ delay: idx * 0.03, duration: 0.2, ease: EASE_EDITORIAL }}
                     >
                       <Link
-                        href={`/products/${product.id}`}
+                        href={`/products/${encodeURIComponent(String(product.slug || product.id))}`}
                         className="header-search-item"
                         onClick={handleClose}
                       >

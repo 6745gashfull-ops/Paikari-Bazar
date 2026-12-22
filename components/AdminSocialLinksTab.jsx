@@ -11,6 +11,7 @@ import {
   isSafeImageUrl,
   toBanglaDigits,
 } from '@/lib/commerce';
+import { buildAdminHeaders } from '@/lib/adminClient';
 
 export function AdminSocialLinksTab({ token, showToast, onUnauthorized }) {
   const [links, setLinks] = useState([]);
@@ -35,7 +36,8 @@ export function AdminSocialLinksTab({ token, showToast, onUnauthorized }) {
   const loadLinks = useCallback(async () => {
     try {
       const res = await fetch('/api/admin/social-links', {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: buildAdminHeaders(token),
+        credentials: 'same-origin',
         cache: 'no-store',
       });
       const data = await res.json().catch(() => ({}));
@@ -58,7 +60,8 @@ export function AdminSocialLinksTab({ token, showToast, onUnauthorized }) {
   useEffect(() => {
     let cancelled = false;
     fetch('/api/admin/social-links', {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: buildAdminHeaders(token),
+      credentials: 'same-origin',
       cache: 'no-store',
     })
       .then((res) => res.json().then((data) => ({ res, data })))
@@ -125,10 +128,8 @@ export function AdminSocialLinksTab({ token, showToast, onUnauthorized }) {
 
       const res = await fetch(endpoint, {
         method,
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: 'same-origin',
+        headers: buildAdminHeaders(token, { 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           platform,
           label,
@@ -164,10 +165,8 @@ export function AdminSocialLinksTab({ token, showToast, onUnauthorized }) {
     try {
       const res = await fetch(`/api/admin/social-links/${item.id}`, {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: 'same-origin',
+        headers: buildAdminHeaders(token, { 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           platform: item.platform,
           label: item.label,
@@ -197,7 +196,8 @@ export function AdminSocialLinksTab({ token, showToast, onUnauthorized }) {
     try {
       const res = await fetch(`/api/admin/social-links/${item.id}`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'same-origin',
+        headers: buildAdminHeaders(token),
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 401) {

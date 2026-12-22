@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { X } from 'lucide-react';
 import { motion } from 'motion/react';
 import { EASE_EDITORIAL } from './MotionPrimitives';
+import { buildAdminHeaders } from '@/lib/adminClient';
+import { slugify, validateAsciiSlugInput } from '@/lib/commerce';
 
 export function AdminProductModal({
   product,
@@ -20,7 +22,8 @@ export function AdminProductModal({
 
   const [name, setName] = useState(product?.name || '');
   const [englishName, setEnglishName] = useState(product?.english_name || '');
-  const [sku, setSku] = useState(product?.sku || '');
+  const [slug, setSlug] = useState(product?.slug || '');
+  const [slugTouched, setSlugTouched] = useState(Boolean(product?.id));
   const [categoryId, setCategoryId] = useState(String(initialCatId));
   const [subcategoryId, setSubcategoryId] = useState(
     product?.subcategory_id ? String(product.subcategory_id) : ''
@@ -64,10 +67,16 @@ export function AdminProductModal({
       return;
     }
 
+    const slugCheck = validateAsciiSlugInput(slug);
+    if (!slugCheck.ok) {
+      setError(slugCheck.error);
+      return;
+    }
+
     const payload = {
       name,
       english_name: englishName.trim(),
-      sku,
+      slug: slug.trim(),
       category_id: Number(categoryId),
       subcategory_id: subcategoryId ? Number(subcategoryId) : null,
       price: Math.round(parsedPrice * 100) / 100,
@@ -89,10 +98,8 @@ export function AdminProductModal({
       const method = isEditing ? 'PUT' : 'POST';
       const res = await fetch(endpoint, {
         method,
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: 'same-origin',
+        headers: buildAdminHeaders(token, { 'Content-Type': 'application/json' }),
         body: JSON.stringify(payload),
       });
       const data = await res.json();
@@ -164,7 +171,14 @@ export function AdminProductModal({
               type="text"
               className="field-input"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                const nextName = e.target.value;
+                setName(nextName);
+                if (!isEditing && !slugTouched && !englishName.trim()) {
+                  const ascii = slugify(nextName);
+                  setSlug(ascii.length >= 2 ? ascii : '');
+                }
+              }}
               required
               placeholder="যেমন: সিরামিক টেবিল ল্যাম্প"
             />
@@ -179,7 +193,14 @@ export function AdminProductModal({
               type="text"
               className="field-input"
               value={englishName}
-              onChange={(e) => setEnglishName(e.target.value)}
+              onChange={(e) => {
+                const nextEng = e.target.value;
+                setEnglishName(nextEng);
+                if (!isEditing && !slugTouched) {
+                  const ascii = slugify(nextEng || name);
+                  setSlug(ascii.length >= 2 ? ascii : '');
+                }
+              }}
               maxLength={200}
               placeholder="যেমন: Ceramic Table Lamp desk light"
             />
@@ -189,18 +210,45 @@ export function AdminProductModal({
           </div>
 
           <div className="field-group">
-            <label htmlFor="prod_sku" className="field-label">
-              পণ্য কোড (SKU) *
+            <label htmlFor="prod_slug" className="field-label">
+              ইউআরএল স্লাগ (Slug — ইংরেজিতে) <span className="field-optional">(ঐচ্ছিক)</span>
             </label>
             <input
-              id="prod_sku"
+              id="prod_slug"
               type="text"
               className="field-input"
-              value={sku}
-              onChange={(e) => setSku(e.target.value)}
-              required
-              placeholder="যেমন: PB-LGT-07"
+              value={slug}
+              onChange={(e) => {
+                setSlugTouched(true);
+                setSlug(e.target.value);
+              }}
+              placeholder="যেমন: ceramic-table-lamp"
             />
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '8px',
+                fontSize: '12px',
+                color: 'var(--ink-muted)',
+              }}
+            >
+              <span>
+                লিংক:{' '}
+                <code>
+                  /products/{slugify(slug) || (isEditing ? product.slug || product.id : 'auto-slug')}
+                </code>
+              </span>
+              {isEditing && product?.sku ? (
+                <span className="tabular">
+                  অটো SKU: <strong>{product.sku}</strong>
+                </span>
+              ) : (
+                <span>পণ্য কোড (SKU) সংরক্ষণের সময় স্বয়ংক্রিয়ভাবে তৈরি হবে</span>
+              )}
+            </div>
           </div>
 
           <div className="form-row-2">
@@ -307,7 +355,7 @@ export function AdminProductModal({
               className="field-input"
               value={imageUrl}
               onChange={(e) => setImageUrl(e.target.value)}
-              placeholder="https://... অথবা /images/..."
+              placeholder="https://example.com/product.jpg"
             />
           </div>
 

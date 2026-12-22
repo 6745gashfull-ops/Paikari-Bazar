@@ -6,6 +6,7 @@ import { ExternalLink, Eye, PencilLine, Save } from 'lucide-react';
 import { motion } from 'motion/react';
 import { PrivacyPolicyContent } from './PrivacyPolicyContent';
 import { EASE_EDITORIAL } from './MotionPrimitives';
+import { buildAdminHeaders } from '@/lib/adminClient';
 
 export function AdminPrivacyTab({
   token,
@@ -21,7 +22,8 @@ export function AdminPrivacyTab({
   useEffect(() => {
     let cancelled = false;
     fetch('/api/admin/privacy-policy', {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: buildAdminHeaders(token),
+      credentials: 'same-origin',
       cache: 'no-store',
     })
       .then((res) => res.json().then((data) => ({ res, data })))
@@ -47,10 +49,8 @@ export function AdminPrivacyTab({
     try {
       const res = await fetch('/api/admin/privacy-policy', {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: 'same-origin',
+        headers: buildAdminHeaders(token, { 'Content-Type': 'application/json' }),
         body: JSON.stringify({ privacy_policy: content }),
       });
       const data = await res.json().catch(() => ({}));

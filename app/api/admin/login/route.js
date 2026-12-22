@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
 import { verifyAdminCredentials } from '@/lib/repository';
-import { signAdminToken } from '@/lib/auth';
+import {
+  attachAdminSessionCookie,
+  isSessionSecretConfigured,
+  signAdminToken,
+} from '@/lib/auth';
 import { buildRateLimitResponse, checkRateLimit, getClientIp, resetRateLimit } from '@/lib/rateLimit';
 
 export const dynamic = 'force-dynamic';
@@ -20,6 +24,13 @@ export async function POST(request) {
     );
   }
 
+  if (!isSessionSecretConfigured()) {
+    return NextResponse.json(
+      { error: 'সার্ভার এনভায়রনমেন্টে ADMIN_SESSION_SECRET সেট করা নেই।' },
+      { status: 500 }
+    );
+  }
+
   try {
     const body = await request.json();
     const result = await verifyAdminCredentials({
@@ -31,7 +42,8 @@ export async function POST(request) {
     }
     resetRateLimit({ key: 'admin-login', ip });
     const token = signAdminToken(result.admin);
-    return NextResponse.json({ admin: result.admin, token });
+    const response = NextResponse.json({ admin: result.admin, token });
+    return attachAdminSessionCookie(response, request, token);
   } catch {
     return NextResponse.json({ error: 'লগইন অনুরোধটি সঠিক নয়।' }, { status: 400 });
   }

@@ -15,7 +15,7 @@ export async function generateMetadata() {
   try {
     const settings = await getSiteSettings();
     const siteName = settings.site_name || 'পাইকারি বাজার';
-    const title = settings.site_title || siteName;
+    const title = siteName;
     const description =
       settings.site_description ||
       'সারা দেশে ক্যাশ অন ডেলিভারিতে মানসম্মত পণ্যের পাইকারি ও খুচরা বাজার।';
@@ -76,7 +76,7 @@ export async function generateMetadata() {
   } catch {
     return {
       metadataBase,
-      title: 'পাইকারি বাজার — গৃহস্থালি ও অফিস সামগ্রীর বিশ্বস্ত ঠিকানা',
+      title: 'পাইকারি বাজার',
       description: 'সারা দেশে ক্যাশ অন ডেলিভারিতে মানসম্মত পণ্য অর্ডার করুন।',
       alternates: { canonical: '/' },
     };
@@ -85,7 +85,7 @@ export async function generateMetadata() {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="bn" data-scroll-behavior="smooth">
+    <html lang="bn">
       <body suppressHydrationWarning>
         <AppMotionProvider>
           <CartProvider>{children}</CartProvider>

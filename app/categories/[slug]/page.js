@@ -29,11 +29,15 @@ export async function generateMetadata({ params, searchParams }) {
       robots: { index: false, follow: false },
     };
   }
-  const subParam = Number(resolvedSearch?.sub);
-  const matchedSub =
-    Number.isInteger(subParam) && subParam > 0
-      ? (category.subcategories || []).find((s) => Number(s.id) === subParam)
-      : null;
+  const rawSubParam = String(resolvedSearch?.sub || '').trim().toLowerCase();
+  const subParamNum = Number(rawSubParam);
+  const matchedSub = rawSubParam
+    ? (category.subcategories || []).find(
+        (s) =>
+          (Number.isInteger(subParamNum) && subParamNum > 0 && Number(s.id) === subParamNum) ||
+          String(s.slug || '').toLowerCase() === rawSubParam
+      )
+    : null;
 
   const title = matchedSub
     ? `${matchedSub.name} (${category.name}) — ${siteName}`
@@ -91,13 +95,16 @@ export default async function CategoryPage({ params, searchParams }) {
   });
   const products = rawProducts.map(sanitizePublicProduct);
 
-  const subParam = Number(resolvedSearch?.sub);
-  const initialSubId =
-    Number.isInteger(subParam) &&
-    subParam > 0 &&
-    (category.subcategories || []).some((s) => Number(s.id) === subParam)
-      ? subParam
-      : null;
+  const rawSubParam = String(resolvedSearch?.sub || '').trim().toLowerCase();
+  const subParamNum = Number(rawSubParam);
+  const matchedSubForInitial = rawSubParam
+    ? (category.subcategories || []).find(
+        (s) =>
+          (Number.isInteger(subParamNum) && subParamNum > 0 && Number(s.id) === subParamNum) ||
+          String(s.slug || '').toLowerCase() === rawSubParam
+      )
+    : null;
+  const initialSubId = matchedSubForInitial ? Number(matchedSubForInitial.id) : null;
 
   const categoryUrl = `${origin}/categories/${encodeURIComponent(category.slug)}`;
   const jsonLd = {

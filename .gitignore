@@ -1,0 +1,14 @@
+# Dependencies & build output
+node_modules/
+.next/
+out/
+
+# Local environment secrets (never commit or push)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Playwright temporary artifacts
+.playwright-cli/

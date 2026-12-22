@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ChevronRight, Grid } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -25,7 +25,11 @@ export function CategoryPageClient({
   initialSubId = null,
 }) {
   const currency = settings?.currency_symbol || '৳';
-  const subcategories = Array.isArray(category?.subcategories) ? category.subcategories : [];
+  const siteName = settings?.site_name || 'পাইকারি বাজার';
+  const subcategories = useMemo(
+    () => (Array.isArray(category.subcategories) ? category.subcategories : []),
+    [category.subcategories]
+  );
 
   const [selectedSubId, setSelectedSubId] = useState(() => {
     const num = Number(initialSubId);
@@ -34,15 +38,25 @@ export function CategoryPageClient({
   });
   const [quickViewProduct, setQuickViewProduct] = useState(null);
 
+  useEffect(() => {
+    const matchedSub =
+      selectedSubId !== null
+        ? subcategories.find((s) => Number(s.id) === Number(selectedSubId))
+        : null;
+    document.title = matchedSub
+      ? `${matchedSub.name} (${category.name}) — ${siteName}`
+      : `${category.name} — ${siteName}`;
+  }, [selectedSubId, subcategories, category.name, siteName]);
+
   const filteredProducts = useMemo(
     () =>
       filterAndSortProducts(initialProducts, {
-        categoryId: category?.id,
+        categoryId: category.id,
         subcategoryId: selectedSubId,
         sort: 'featured',
         includeInactive: false,
       }),
-    [initialProducts, category?.id, selectedSubId]
+    [initialProducts, category.id, selectedSubId]
   );
 
   const countBySubId = useMemo(() => {
@@ -255,53 +269,39 @@ export function CategoryPageClient({
               <motion.div
                 key={`sub-${selectedSubId ?? 'all'}`}
                 className="product-grid"
-                layout
-                initial={{ opacity: 0, y: 10 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.28, ease: EASE_EDITORIAL }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.22, ease: EASE_EDITORIAL }}
               >
-                <AnimatePresence mode="popLayout">
-                  {filteredProducts.map((product, index) => {
-                    const outOfStock = Number(product.stock) <= 0;
-                    const lowStock = !outOfStock && Number(product.stock) <= 5;
+                {filteredProducts.map((product) => {
+                  const outOfStock = Number(product.stock) <= 0;
+                  const lowStock = !outOfStock && Number(product.stock) <= 5;
+                  const productHref = `/products/${encodeURIComponent(String(product.slug || product.id))}`;
 
-                    return (
-                      <motion.article
-                        key={product.id}
-                        layout
-                        className="product-card"
-                        initial={{ opacity: 0, y: 16 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.96 }}
-                        viewport={VIEWPORT_ONCE}
-                        transition={{
-                          duration: 0.36,
-                          delay: Math.min(index * 0.03, 0.24),
-                          ease: EASE_EDITORIAL,
-                        }}
+                  return (
+                    <article key={product.id} className="product-card">
+                      <button
+                        type="button"
+                        className="product-card-media-link product-card-media-btn"
+                        aria-label={`${product.name} — কুইক ভিউ দেখুন`}
+                        onClick={() => setQuickViewProduct(product)}
                       >
-                        <button
-                          type="button"
-                          className="product-card-media-link product-card-media-btn"
-                          aria-label={`${product.name} — কুইক ভিউ দেখুন`}
-                          onClick={() => setQuickViewProduct(product)}
-                        >
-                          <ProductVisual
-                            product={product}
-                            sizes="(max-width: 720px) 50vw, (max-width: 1360px) 25vw, 20vw"
-                          />
-                          {getDiscountPercent(product.price, product.compare_at_price) > 0 && (
-                            <span className="product-discount-badge tabular">
-                              -{toBanglaDigits(getDiscountPercent(product.price, product.compare_at_price))}% ছাড়
-                            </span>
-                          )}
-                        </button>
+                        <ProductVisual
+                          product={product}
+                          sizes="(max-width: 720px) 50vw, (max-width: 1360px) 25vw, 20vw"
+                        />
+                        {getDiscountPercent(product.price, product.compare_at_price) > 0 && (
+                          <span className="product-discount-badge tabular">
+                            -{toBanglaDigits(getDiscountPercent(product.price, product.compare_at_price))}% ছাড়
+                          </span>
+                        )}
+                      </button>
 
-                        <div className="product-card-body">
-                          <h3 className="product-card-title">
-                            <Link href={`/products/${product.id}`}>{product.name}</Link>
-                          </h3>
+                      <div className="product-card-body">
+                        <h3 className="product-card-title">
+                          <Link href={productHref}>{product.name}</Link>
+                        </h3>
 
                           <div className="product-card-footer">
                             <div className="product-price-block">
@@ -338,10 +338,9 @@ export function CategoryPageClient({
                             <ProductCartControl product={product} />
                           </div>
                         </div>
-                      </motion.article>
+                      </article>
                     );
                   })}
-                </AnimatePresence>
               </motion.div>
             )}
           </AnimatePresence>

@@ -33,7 +33,7 @@ export async function generateMetadata({ params }) {
     product.short_description ||
     product.description ||
     `${product.name} সরাসরি ক্যাশ অন ডেলিভারিতে অর্ডার করুন।`;
-  const canonicalPath = `/products/${product.id}`;
+  const canonicalPath = `/products/${encodeURIComponent(String(product.slug || product.id))}`;
   const productImg = toAbsoluteSeoUrl(
     origin,
     product.image_url || settings?.social_preview_url
@@ -98,7 +98,7 @@ export default async function ProductDetailPage({ params }) {
     relatedProducts = relatedProducts.slice(0, 3);
   }
 
-  const productUrl = `${origin}/products/${product.id}`;
+  const productUrl = `${origin}/products/${encodeURIComponent(String(product.slug || product.id))}`;
   const productImg = toAbsoluteSeoUrl(origin, product.image_url);
   const reviewCount = Number(reviewData?.summary?.count || 0);
   const reviewAvg = Number(reviewData?.summary?.average || 0);

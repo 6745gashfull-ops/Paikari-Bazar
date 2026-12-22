@@ -402,7 +402,9 @@ export function ProductDetailClient({
                     </button>
                     <div className="product-card-body">
                       <h3 className="product-card-title">
-                        <Link href={`/products/${rel.id}`}>{rel.name}</Link>
+                        <Link href={`/products/${encodeURIComponent(String(rel.slug || rel.id))}`}>
+                          {rel.name}
+                        </Link>
                       </h3>
                       <div className="product-card-footer">
                         <div className="product-price-block">

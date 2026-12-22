@@ -53,8 +53,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const subs = Array.isArray(cat.subcategories) ? cat.subcategories : [];
     for (const sub of subs) {
       if (!sub?.id) continue;
+      const subParam = encodeURIComponent(String(sub.slug || sub.id));
       entries.push({
-        url: `${origin}/categories/${encodedSlug}?sub=${Number(sub.id)}`,
+        url: `${origin}/categories/${encodedSlug}?sub=${subParam}`,
         lastModified: sub.created_at ? new Date(sub.created_at) : catLastMod,
         changeFrequency: 'daily',
         priority: 0.75,
@@ -64,10 +65,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   for (const prod of products || []) {
     if (!prod?.id) continue;
+    const prodPath = encodeURIComponent(String(prod.slug || prod.id));
     const absImage = toAbsoluteSeoUrl(origin, prod.image_url);
     const updated = prod.updated_at || prod.created_at;
     entries.push({
-      url: `${origin}/products/${Number(prod.id)}`,
+      url: `${origin}/products/${prodPath}`,
       lastModified: updated ? new Date(updated) : now,
       changeFrequency: 'daily',
       priority: 0.9,
