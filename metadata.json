@@ -1,0 +1,8 @@
+{
+  "name": "SwiftStore NextJS E-commerce",
+  "description": "Minimalist Next.js e-commerce platform with instant cart checkout, Supabase PostgreSQL database, and a professional admin dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

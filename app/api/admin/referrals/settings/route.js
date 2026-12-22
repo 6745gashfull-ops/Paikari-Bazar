@@ -1,0 +1,22 @@
+import { NextResponse } from 'next/server';
+import { authenticateAdminRequest } from '@/lib/auth';
+import { updateReferralRuleSettings } from '@/lib/repository';
+
+export const dynamic = 'force-dynamic';
+
+export async function PUT(request) {
+  const admin = authenticateAdminRequest(request);
+  if (!admin) {
+    return NextResponse.json({ error: 'অনুমোদন প্রয়োজন।' }, { status: 401 });
+  }
+  try {
+    const body = await request.json();
+    const result = await updateReferralRuleSettings(body);
+    if (!result.ok) {
+      return NextResponse.json({ error: result.error }, { status: result.status || 400 });
+    }
+    return NextResponse.json({ rule: result.rule });
+  } catch {
+    return NextResponse.json({ error: 'রেফারেল নিয়ম সংরক্ষণ করা যায়নি।' }, { status: 400 });
+  }
+}

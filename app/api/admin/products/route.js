@@ -1,0 +1,38 @@
+import { NextResponse } from 'next/server';
+import { authenticateAdminRequest } from '@/lib/auth';
+import { createProduct, listProducts } from '@/lib/repository';
+
+export const dynamic = 'force-dynamic';
+
+export async function GET(request) {
+  const admin = authenticateAdminRequest(request);
+  if (!admin) {
+    return NextResponse.json({ error: 'অনুমোদন প্রয়োজন।' }, { status: 401 });
+  }
+  try {
+    const products = await listProducts({ includeInactive: true, sort: 'newest' });
+    return NextResponse.json({ products });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err?.message || 'পণ্য তালিকা লোড করা যায়নি।' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function POST(request) {
+  const admin = authenticateAdminRequest(request);
+  if (!admin) {
+    return NextResponse.json({ error: 'অনুমোদন প্রয়োজন।' }, { status: 401 });
+  }
+  try {
+    const body = await request.json();
+    const result = await createProduct(body);
+    if (!result.ok) {
+      return NextResponse.json({ error: result.error }, { status: result.status || 400 });
+    }
+    return NextResponse.json({ product: result.product }, { status: 201 });
+  } catch {
+    return NextResponse.json({ error: 'অবৈধ পণ্যের তথ্য।' }, { status: 400 });
+  }
+}
