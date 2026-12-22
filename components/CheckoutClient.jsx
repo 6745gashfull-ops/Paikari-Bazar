@@ -130,6 +130,16 @@ export function CheckoutClient({ settings }) {
     const check = validateCheckoutPayload(payload);
     if (!check.valid) {
       setFieldErrors(check.errors);
+      const firstErrKey = ['customer_name', 'customer_phone', 'delivery_address', 'referral_number'].find(
+        (key) => check.errors[key]
+      );
+      if (firstErrKey) {
+        setSubmitError(check.errors[firstErrKey]);
+        const targetEl = document.getElementById(firstErrKey);
+        if (targetEl && typeof targetEl.focus === 'function') {
+          targetEl.focus();
+        }
+      }
       return;
     }
 
@@ -383,10 +393,11 @@ export function CheckoutClient({ settings }) {
                     onChange={(e) => {
                       const nextPhone = e.target.value;
                       setCustomerPhone(nextPhone);
-                      if (fieldErrors.customer_phone) {
+                      if (fieldErrors.customer_phone || fieldErrors.referral_number) {
                         setFieldErrors((prev) => {
                           const copy = { ...prev };
                           delete copy.customer_phone;
+                          delete copy.referral_number;
                           return copy;
                         });
                       }
@@ -436,7 +447,16 @@ export function CheckoutClient({ settings }) {
                     maxLength={15}
                     className={`field-input tabular ${fieldErrors.referral_number ? 'is-error' : ''}`}
                     value={referralNumber}
-                    onChange={(e) => setReferralNumber(e.target.value)}
+                    onChange={(e) => {
+                      setReferralNumber(e.target.value);
+                      if (fieldErrors.referral_number) {
+                        setFieldErrors((prev) => {
+                          const copy = { ...prev };
+                          delete copy.referral_number;
+                          return copy;
+                        });
+                      }
+                    }}
                     placeholder="যেমন: 01712345678 (যদি কেউ রেফার করে থাকেন)"
                   />
                   {fieldErrors.referral_number && (

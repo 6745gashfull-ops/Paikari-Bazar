@@ -6528,13 +6528,11 @@ input[type="checkbox"]:focus-visible {
 
 /* 9. Website body max-width 1440px (centered cleanly on wider displays) */
 html {
-  background:
-    radial-gradient(ellipse 960px 620px at 0% 0%, rgba(255, 138, 206, 0.48), transparent 62%),
-    radial-gradient(ellipse 900px 580px at 100% 10%, rgba(164, 102, 238, 0.4), transparent 60%),
-    linear-gradient(160deg, #fae0f2 0%, #f1defb 52%, #fad9ed 100%);
+  background: linear-gradient(160deg, #fae0f2 0%, #f1defb 52%, #fad9ed 100%);
 }
 
 body {
+  background: transparent;
   max-width: 1440px;
   width: 100%;
   margin: 0 auto;

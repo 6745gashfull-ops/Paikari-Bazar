@@ -353,21 +353,10 @@ export function CategoryPageClient({
               <HorizontalScroller className="category-square-grid is-slider">
                 {allCategories
                   .filter((c) => Number(c.id) !== Number(category.id))
-                  .map((cat, index) => {
+                  .map((cat) => {
                     const otherImg = typeof cat.logo_url === 'string' ? cat.logo_url.trim() : '';
                     return (
-                      <motion.div
-                        key={cat.id}
-                        className="category-square-card"
-                        initial={{ opacity: 0, y: 14 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={VIEWPORT_ONCE}
-                        transition={{
-                          duration: 0.36,
-                          delay: Math.min(index * 0.04, 0.28),
-                          ease: EASE_EDITORIAL,
-                        }}
-                      >
+                      <div key={cat.id} className="category-square-card">
                         <Link
                           href={`/categories/${encodeURIComponent(cat.slug)}`}
                           style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%' }}
@@ -399,7 +388,7 @@ export function CategoryPageClient({
                           </div>
                           <span className="category-square-name">{cat.name}</span>
                         </Link>
-                      </motion.div>
+                      </div>
                     );
                   })}
               </HorizontalScroller>

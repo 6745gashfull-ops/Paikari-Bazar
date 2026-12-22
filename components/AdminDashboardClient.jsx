@@ -208,6 +208,8 @@ export function AdminDashboardClient({ initialSettings }) {
     totals: {
       totalReferrers: 0,
       totalReferralOrders: 0,
+      totalPendingOrders: 0,
+      totalDeliveredOrders: 0,
       totalRemainingOrderValue: 0,
       totalPayableCommission: 0,
       totalPaidCommission: 0,
@@ -553,6 +555,8 @@ export function AdminDashboardClient({ initialSettings }) {
       totals: {
         totalReferrers: 0,
         totalReferralOrders: 0,
+        totalPendingOrders: 0,
+        totalDeliveredOrders: 0,
         totalRemainingOrderValue: 0,
         totalPayableCommission: 0,
         totalPaidCommission: 0,
@@ -3186,14 +3190,17 @@ function ReferralTabView({
         <motion.div variants={STAGGER_ITEM} className="kpi-card">
           <p className="kpi-label">রেফারেল অর্ডার</p>
           <p className="kpi-value tabular">{toBanglaDigits(totals.totalReferralOrders || 0)}টি</p>
-          <p className="kpi-sub">বাতিল অর্ডার বাদে</p>
+          <p className="kpi-sub tabular">
+            পেন্ডিং: {toBanglaDigits(totals.totalPendingOrders || 0)}টি · ডেলিভারি সম্পন্ন:{' '}
+            {toBanglaDigits(totals.totalDeliveredOrders || 0)}টি
+          </p>
         </motion.div>
         <motion.div variants={STAGGER_ITEM} className="kpi-card">
           <p className="kpi-label">বাকি অর্ডার মূল্য</p>
           <p className="kpi-value tabular">
             {formatCurrency(totals.totalRemainingOrderValue || 0, currencySymbol)}
           </p>
-          <p className="kpi-sub">কমিশন হিসাবযোগ্য</p>
+          <p className="kpi-sub">ডেলিভারি সম্পন্ন ও হিসাবযোগ্য</p>
         </motion.div>
         <motion.div variants={STAGGER_ITEM} className="kpi-card">
           <p className="kpi-label">মোট প্রাপ্য কমিশন</p>
@@ -3263,7 +3270,7 @@ function ReferralTabView({
           <strong className="tabular">{formatCurrency(rule.order_amount, currencySymbol)}</strong>{' '}
           পণ্যের অর্ডারে{' '}
           <strong className="tabular">{formatCurrency(rule.commission, currencySymbol)}</strong>{' '}
-          কমিশন (ডেলিভারি চার্জ ও বাতিল অর্ডার বাদে)।
+          কমিশন (শুধুমাত্র ডেলিভারি সম্পন্ন অর্ডারে যোগ হয়; ডেলিভারি চার্জ ও বাতিল অর্ডার বাদে)।
         </div>
       </section>
 
@@ -3288,6 +3295,7 @@ function ReferralTabView({
               <tr>
                 <th>রেফারেল নম্বর</th>
                 <th className="is-right">মোট অর্ডার</th>
+                <th className="is-right">পেন্ডিং / সম্পন্ন</th>
                 <th className="is-right">বাকি অর্ডার মূল্য</th>
                 <th className="is-right">প্রাপ্য কমিশন</th>
                 <th className="is-right">পরিশোধিত</th>
@@ -3297,7 +3305,7 @@ function ReferralTabView({
             <tbody>
               {rows.length === 0 ? (
                 <tr>
-                  <td colSpan={6} style={{ textAlign: 'center', color: 'var(--ink-muted)' }}>
+                  <td colSpan={7} style={{ textAlign: 'center', color: 'var(--ink-muted)' }}>
                     এখনো কোনো অর্ডারে রেফারেল নম্বর ব্যবহার করা হয়নি।
                   </td>
                 </tr>
@@ -3345,6 +3353,12 @@ function ReferralRowGroup({
         </td>
         <td className="is-right tabular">{toBanglaDigits(row.order_count)}টি</td>
         <td className="is-right tabular">
+          <span>পেন্ডিং: {toBanglaDigits(row.pending_order_count ?? 0)}টি</span>
+          <div style={{ fontSize: '12px', color: 'var(--ink-muted)' }}>
+            সম্পন্ন: {toBanglaDigits(row.delivered_order_count ?? 0)}টি
+          </div>
+        </td>
+        <td className="is-right tabular">
           {formatCurrency(row.remaining_order_value, currencySymbol)}
         </td>
         <td
@@ -3383,7 +3397,7 @@ function ReferralRowGroup({
       </tr>
       {isExpanded && (
         <tr>
-          <td colSpan={6} style={{ padding: 0 }}>
+          <td colSpan={7} style={{ padding: 0 }}>
             <div className="order-expand-panel">
               <div className="order-expand-grid">
                 <div>
@@ -3400,7 +3414,8 @@ function ReferralRowGroup({
                         <div key={ord.id} className="summary-row" style={{ fontSize: '13.5px' }}>
                           <span>
                             <strong className="tabular">{ord.order_number}</strong> · {ord.customer_name} (
-                            {ORDER_STATUS_LABELS[ord.status] || ord.status})
+                            {ORDER_STATUS_LABELS[ord.status] || ord.status} —{' '}
+                            {ord.status === 'delivered' ? 'কমিশন যুক্ত' : 'ডেলিভারির অপেক্ষায়'})
                           </span>
                           <span className="tabular">
                             {formatCurrency(ord.product_value, currencySymbol)}

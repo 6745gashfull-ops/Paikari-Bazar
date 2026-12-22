@@ -139,11 +139,7 @@ export function HeroSlider({ slides = [] }) {
           const isCurrent = idx === currentIdx;
           return (
             <div key={slide.id ?? idx} className="hero-slide">
-              <motion.div
-                className="hero-slide-img-wrap"
-                animate={{ scale: isCurrent ? 1 : 1.04 }}
-                transition={{ duration: isCurrent ? 4.8 : 0.6, ease: EASE_EDITORIAL }}
-              >
+              <div className="hero-slide-img-wrap">
                 {slideSrc ? (
                   <>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -165,7 +161,7 @@ export function HeroSlider({ slides = [] }) {
                     aria-hidden="true"
                   />
                 )}
-              </motion.div>
+              </div>
               <div className="hero-slide-scrim" aria-hidden="true" />
               <div className="hero-slide-overlay-wrap container">
                 <motion.div

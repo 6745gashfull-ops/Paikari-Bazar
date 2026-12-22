@@ -154,7 +154,7 @@ export function ReferralCheckClient({ settings }) {
                 <Share2 size={16} aria-hidden="true" />
                 <span className="tabular">
                   বর্তমান কমিশন হার: প্রতি {formatCurrency(rule.order_amount, currency)} অর্ডারে{' '}
-                  {formatCurrency(rule.commission, currency)} কমিশন
+                  {formatCurrency(rule.commission, currency)} কমিশন (শুধুমাত্র ডেলিভারি সম্পন্ন অর্ডারে যুক্ত হয়)
                 </span>
               </div>
 
@@ -167,14 +167,17 @@ export function ReferralCheckClient({ settings }) {
                 <motion.div variants={STAGGER_ITEM} className="kpi-card">
                   <p className="kpi-label">রেফারেল অর্ডার</p>
                   <p className="kpi-value tabular">{toBanglaDigits(partner.order_count)}টি</p>
-                  <p className="kpi-sub">বাতিল অর্ডার বাদে</p>
+                  <p className="kpi-sub tabular">
+                    পেন্ডিং: {toBanglaDigits(partner.pending_order_count ?? 0)}টি · ডেলিভারি সম্পন্ন:{' '}
+                    {toBanglaDigits(partner.delivered_order_count ?? 0)}টি
+                  </p>
                 </motion.div>
                 <motion.div variants={STAGGER_ITEM} className="kpi-card">
                   <p className="kpi-label">হিসাবযোগ্য অর্ডার মূল্য</p>
                   <p className="kpi-value tabular">
                     {formatCurrency(partner.remaining_order_value, currency)}
                   </p>
-                  <p className="kpi-sub">ডেলিভারি চার্জ বাদে</p>
+                  <p className="kpi-sub">শুধু ডেলিভারি সম্পন্ন অর্ডার (চার্জ বাদে)</p>
                 </motion.div>
                 <motion.div variants={STAGGER_ITEM} className="kpi-card">
                   <p className="kpi-label">বর্তমান প্রাপ্য কমিশন</p>
@@ -213,6 +216,10 @@ export function ReferralCheckClient({ settings }) {
                     <h2 className="data-section-title tabular">
                       রেফারেল অর্ডার তালিকা ({toBanglaDigits(partner.orders.length)}টি)
                     </h2>
+                    <span className="section-meta tabular">
+                      পেন্ডিং: {toBanglaDigits(partner.pending_order_count ?? 0)}টি · ডেলিভারি সম্পন্ন:{' '}
+                      {toBanglaDigits(partner.delivered_order_count ?? 0)}টি
+                    </span>
                   </div>
                   <div className="table-scroll">
                     <table className="data-table">
@@ -243,6 +250,11 @@ export function ReferralCheckClient({ settings }) {
                                 <span className={`status-text status-${ord.status}`}>
                                   {ORDER_STATUS_LABELS[ord.status] || ord.status}
                                 </span>
+                                <div className="table-sub-note">
+                                  {ord.status === 'delivered'
+                                    ? 'কমিশনে যুক্ত হয়েছে'
+                                    : 'ডেলিভারি হলে কমিশন যোগ হবে'}
+                                </div>
                               </td>
                               <td className="is-right tabular" style={{ fontWeight: 600 }}>
                                 {formatCurrency(ord.product_value, currency)}
