@@ -43,9 +43,8 @@ import { AdminFlashSaleTab } from './AdminFlashSaleTab';
 import { AdminOverviewInsights } from './AdminOverviewInsights';
 import { AdminInvoiceModal } from './AdminInvoiceModal';
 import { ProductVisual } from './ProductVisual';
-import { CategoryIcon, CategoryLogo } from './CategoryLogo';
+import { CategoryLogo } from './CategoryLogo';
 import { BrandLoader } from './BrandLoader';
-import { LOGO_ICON_OPTIONS } from '@/lib/icons';
 import {
   ORDER_STATUSES,
   ORDER_STATUS_LABELS,
@@ -105,15 +104,6 @@ const ADMIN_NAV_ITEMS = [
 
 const ADMIN_NAV_BY_KEY = Object.fromEntries(ADMIN_NAV_ITEMS.map((item) => [item.key, item]));
 
-const QUICK_SLIDE_IMAGES = [
-  { url: '/images/hero-interior.jpg', label: 'মূল ইন্টেরিয়র' },
-  { url: '/images/travertine-lamp.jpg', label: 'টেবিল ল্যাম্প' },
-  { url: '/images/ceramic-vessel.jpg', label: 'সিরামিক ফুলদানি' },
-  { url: '/images/desk-tray.jpg', label: 'ডেস্ক ট্রে' },
-  { url: '/images/linen-throw.jpg', label: 'লিনেন কাপড়' },
-  { url: '/images/wall-sconce.jpg', label: 'দেয়াল বাতি' },
-];
-
 function formatBanglaDate(isoString) {
   if (!isoString) return '—';
   try {
@@ -126,34 +116,6 @@ function formatBanglaDate(isoString) {
   } catch {
     return toBanglaDigits(String(isoString).slice(0, 10));
   }
-}
-
-function IconPicker({ value, onChange, logoUrl = '' }) {
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-        <CategoryLogo icon={value} logoUrl={logoUrl} size="sm" />
-        <span style={{ fontSize: '13px', color: 'var(--ink-muted)' }}>
-          {LOGO_ICON_OPTIONS.find((opt) => opt.key === value)?.label || 'লোগো আইকন নির্বাচন করুন'}
-        </span>
-      </div>
-      <div className="icon-picker-grid" role="group" aria-label="লোগো আইকন নির্বাচন">
-        {LOGO_ICON_OPTIONS.map((opt) => (
-          <button
-            key={opt.key}
-            type="button"
-            className={`icon-picker-btn ${value === opt.key ? 'is-active' : ''}`}
-            title={opt.label}
-            aria-label={opt.label}
-            aria-pressed={value === opt.key}
-            onClick={() => onChange(opt.key)}
-          >
-            <CategoryIcon icon={opt.key} size={18} />
-          </button>
-        ))}
-      </div>
-    </div>
-  );
 }
 
 export function AdminDashboardClient({ initialSettings }) {
@@ -1747,13 +1709,8 @@ export function AdminDashboardClient({ initialSettings }) {
                     </div>
 
                     <div className="field-group">
-                      <span className="field-label">ক্যাটাগরি লোগো আইকন নির্বাচন করুন</span>
-                      <IconPicker value={catIcon} onChange={setCatIcon} logoUrl={catLogoUrl} />
-                    </div>
-
-                    <div className="field-group">
                       <label htmlFor="cat_logo_url" className="field-label">
-                        কাস্টম লোগো ছবির লিংক <span className="field-optional">(ঐচ্ছিক)</span>
+                        ছবির লিংক (Image URL) <span className="field-optional">(ঐচ্ছিক)</span>
                       </label>
                       <input
                         id="cat_logo_url"
@@ -1886,13 +1843,8 @@ export function AdminDashboardClient({ initialSettings }) {
                     </div>
 
                     <div className="field-group">
-                      <span className="field-label">সাব-ক্যাটাগরি লোগো আইকন নির্বাচন করুন</span>
-                      <IconPicker value={subIcon} onChange={setSubIcon} logoUrl={subLogoUrl} />
-                    </div>
-
-                    <div className="field-group">
                       <label htmlFor="sub_logo_url" className="field-label">
-                        কাস্টম লোগো ছবির লিংক <span className="field-optional">(ঐচ্ছিক)</span>
+                        ছবির লিংক (Image URL) <span className="field-optional">(ঐচ্ছিক)</span>
                       </label>
                       <input
                         id="sub_logo_url"
@@ -2843,10 +2795,7 @@ function HeroSlidesTabView({
   onDelete,
 }) {
   const previewSrc = imageUrl.trim();
-  const safePreview =
-    previewSrc.startsWith('/') ||
-    previewSrc.startsWith('https://') ||
-    previewSrc.startsWith('http://');
+  const safePreview = Boolean(previewSrc) && isSafeImageUrl(previewSrc);
   const selectedProduct = products.find((p) => String(p.id) === String(productId)) || null;
 
   return (
@@ -2877,26 +2826,6 @@ function HeroSlidesTabView({
               placeholder="/images/hero-interior.jpg অথবা https://..."
               required
             />
-          </div>
-
-          <div className="field-group">
-            <span className="field-label" style={{ fontSize: '13px', color: 'var(--ink-secondary)' }}>
-              সংরক্ষিত ছবি থেকে দ্রুত বেছে নিন
-            </span>
-            <div className="quick-slide-grid">
-              {QUICK_SLIDE_IMAGES.map((item) => (
-                <button
-                  key={item.url}
-                  type="button"
-                  className={`quick-slide-btn ${imageUrl.trim() === item.url ? 'is-active' : ''}`}
-                  onClick={() => onChangeImageUrl(item.url)}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={item.url} alt={item.label} className="quick-slide-thumb" />
-                  <span>{item.label}</span>
-                </button>
-              ))}
-            </div>
           </div>
 
           <div className="form-row-2">

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import { isSafeImageUrl } from '@/lib/commerce';
 
 export function ProductVisual({
   product,
@@ -12,7 +13,7 @@ export function ProductVisual({
 }) {
   const [imgFailed, setImgFailed] = useState(false);
   const src = typeof product?.image_url === 'string' ? product.image_url.trim() : '';
-  const showPhoto = Boolean(src) && !imgFailed && (src.startsWith('/') || src.startsWith('http'));
+  const showPhoto = Boolean(src) && !imgFailed && isSafeImageUrl(src);
 
   if (showPhoto) {
     return (

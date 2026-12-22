@@ -22,12 +22,17 @@ export function CategoryPageClient({
   initialProducts,
   allCategories,
   settings,
+  initialSubId = null,
 }) {
-  const [selectedSubId, setSelectedSubId] = useState(null);
-  const [quickViewProduct, setQuickViewProduct] = useState(null);
-
   const currency = settings?.currency_symbol || '৳';
   const subcategories = Array.isArray(category?.subcategories) ? category.subcategories : [];
+
+  const [selectedSubId, setSelectedSubId] = useState(() => {
+    const num = Number(initialSubId);
+    if (!Number.isInteger(num) || num <= 0) return null;
+    return subcategories.some((s) => Number(s.id) === num) ? num : null;
+  });
+  const [quickViewProduct, setQuickViewProduct] = useState(null);
 
   const filteredProducts = useMemo(
     () =>

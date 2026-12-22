@@ -6,7 +6,6 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ProductVisual } from './ProductVisual';
 import { CategoryLogo } from './CategoryLogo';
 import { HeroSlider } from './HeroSlider';
-import { FlashSaleBanner } from './FlashSaleBanner';
 import { ProductCartControl } from './ProductCartControl';
 import { ProductQuickViewModal } from './ProductQuickViewModal';
 import { TestimonialsCarousel } from './TestimonialsCarousel';
@@ -62,7 +61,6 @@ export function StorefrontClient({
   return (
     <main>
       <section className="hero-section">
-        <FlashSaleBanner settings={settings} />
         <HeroSlider slides={heroSlides} />
       </section>
 

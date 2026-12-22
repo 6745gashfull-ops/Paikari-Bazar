@@ -5,15 +5,6 @@ import { X } from 'lucide-react';
 import { motion } from 'motion/react';
 import { EASE_EDITORIAL } from './MotionPrimitives';
 
-const PRESET_IMAGES = [
-  { label: 'ছবি ছাড়া (ক্যাটালগ প্লেট)', value: '' },
-  { label: 'ট্রাভার্টিন টেবিল ল্যাম্প', value: '/images/travertine-lamp.jpg' },
-  { label: 'সিরামিক ফুলদানি', value: '/images/ceramic-vessel.jpg' },
-  { label: 'ডেস্ক অরগানাইজার ট্রে', value: '/images/desk-tray.jpg' },
-  { label: 'ওয়াল স্কন্স লাইট', value: '/images/wall-sconce.jpg' },
-  { label: 'মেরিনো উল ও লিনেন থ্রো', value: '/images/linen-throw.jpg' },
-];
-
 export function AdminProductModal({
   product,
   categories,
@@ -306,43 +297,18 @@ export function AdminProductModal({
             />
           </div>
 
-          <div className="form-row-2">
-            <div className="field-group">
-              <label htmlFor="prod_img_preset" className="field-label">
-                স্টুডিও ছবি নির্বাচন করুন
-              </label>
-              <select
-                id="prod_img_preset"
-                className="field-select"
-                value={
-                  PRESET_IMAGES.some((p) => p.value === imageUrl) ? imageUrl : '__custom__'
-                }
-                onChange={(e) => {
-                  if (e.target.value !== '__custom__') setImageUrl(e.target.value);
-                }}
-              >
-                {PRESET_IMAGES.map((preset) => (
-                  <option key={preset.label} value={preset.value}>
-                    {preset.label}
-                  </option>
-                ))}
-                <option value="__custom__">কাস্টম ছবির লিংক</option>
-              </select>
-            </div>
-
-            <div className="field-group">
-              <label htmlFor="prod_img_url" className="field-label">
-                ছবির লিংক <span className="field-optional">(ঐচ্ছিক)</span>
-              </label>
-              <input
-                id="prod_img_url"
-                type="text"
-                className="field-input"
-                value={imageUrl}
-                onChange={(e) => setImageUrl(e.target.value)}
-                placeholder="/images/... অথবা https://..."
-              />
-            </div>
+          <div className="field-group">
+            <label htmlFor="prod_img_url" className="field-label">
+              ছবির লিংক (Image URL) <span className="field-optional">(ঐচ্ছিক)</span>
+            </label>
+            <input
+              id="prod_img_url"
+              type="text"
+              className="field-input"
+              value={imageUrl}
+              onChange={(e) => setImageUrl(e.target.value)}
+              placeholder="https://... অথবা /images/..."
+            />
           </div>
 
           <div className="field-group">

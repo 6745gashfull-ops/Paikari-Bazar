@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { motion } from 'motion/react';
 import { EASE_EDITORIAL, SPRING_SNAPPY } from './MotionPrimitives';
-import { toBanglaDigits } from '@/lib/commerce';
+import { isSafeImageUrl, toBanglaDigits } from '@/lib/commerce';
 
 const FALLBACK_SLIDES = [
   {
@@ -22,7 +22,12 @@ const SWIPE_THRESHOLD_PX = 45;
 export function HeroSlider({ slides = [] }) {
   const safeSlides =
     Array.isArray(slides) && slides.length > 0
-      ? slides.filter((s) => typeof s?.image_url === 'string' && s.image_url.trim().length > 0)
+      ? slides.filter(
+          (s) =>
+            typeof s?.image_url === 'string' &&
+            s.image_url.trim().length > 0 &&
+            isSafeImageUrl(s.image_url)
+        )
       : FALLBACK_SLIDES;
   const activeSlides = safeSlides.length > 0 ? safeSlides : FALLBACK_SLIDES;
   const slideCount = activeSlides.length;

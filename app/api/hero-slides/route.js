@@ -7,9 +7,9 @@ export async function GET() {
   try {
     const slides = await listHeroSlides();
     return NextResponse.json({ slides });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err?.message || 'স্লাইডার ছবি লোড করা যায়নি।' },
+      { error: 'স্লাইডার ছবি লোড করা যায়নি।' },
       { status: 500 }
     );
   }

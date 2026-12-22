@@ -1,10 +1,24 @@
 import { NextResponse } from 'next/server';
 import { validateReferralCheckPayload } from '@/lib/commerce';
 import { checkReferralPartnerBalance } from '@/lib/repository';
+import { buildRateLimitResponse, checkRateLimit, getClientIp } from '@/lib/rateLimit';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request) {
+  const gate = checkRateLimit({
+    key: 'referrals-check',
+    ip: getClientIp(request),
+    limit: 30,
+    windowMs: 60 * 1000,
+  });
+  if (!gate.allowed) {
+    return buildRateLimitResponse(
+      gate.retryAfterSec,
+      'অতিরিক্ত অনুসন্ধান করা হয়েছে। ১ মিনিট পর আবার চেষ্টা করুন।'
+    );
+  }
+
   try {
     const body = await request.json();
     const validation = validateReferralCheckPayload(body);

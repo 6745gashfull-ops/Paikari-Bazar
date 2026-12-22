@@ -53,17 +53,29 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --shadow-subtle: 0 8px 24px rgba(82, 8, 127, 0.08);
   --shadow-drawer: -12px 0 36px rgba(45, 9, 75, 0.18);
+  --font-bengali: 'Noto Serif Bengali';
 }
 
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 html {
   scroll-behavior: smooth;
   overflow-x: clip;
+  font-family: var(--font-bengali), 'Noto Serif Bengali', serif;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -73,7 +85,7 @@ body {
   overflow-x: clip;
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
-  font-family: var(--font-bengali), 'Noto Serif Bengali', Georgia, serif;
+  font-family: var(--font-bengali), 'Noto Serif Bengali', serif;
   font-size: clamp(13px, 0.35vw + 11.5px, 14.5px);
   line-height: 1.5;
   min-height: 100vh;
@@ -1991,8 +2003,7 @@ img {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+  scrollbar-width: none;
 }
 
 .admin-nav-item {
@@ -8067,41 +8078,70 @@ body {
 }
 
 @media (max-width: 768px) {
-  .flash-sale-inner {
-    padding: 8px 12px;
-    gap: 8px;
+  .flash-sale-banner:not(.is-preview) .flash-sale-inner {
+    padding: 6px 10px;
+    gap: 6px;
+    flex-wrap: nowrap;
   }
-  .flash-sale-copy {
-    flex: 1 1 calc(100% - 38px);
-    gap: 8px;
+  .flash-sale-banner:not(.is-preview) .flash-sale-copy {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 0;
   }
-  .flash-sale-title {
-    font-size: 12.5px;
-  }
-  .flash-sale-subtitle {
+  .flash-sale-banner:not(.is-preview) .flash-sale-badge,
+  .flash-sale-banner:not(.is-preview) .flash-sale-subtitle {
     display: none;
   }
-  .flash-sale-controls {
-    width: 100%;
-    justify-content: space-between;
-    gap: 8px;
+  .flash-sale-banner:not(.is-preview) .flash-sale-title {
+    font-size: 11px;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
   }
-  .flash-timer-box {
-    min-width: 36px;
-    padding: 2px 5px;
+  .flash-sale-banner:not(.is-preview) .flash-sale-controls {
+    width: auto;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    gap: 5px;
+    flex-shrink: 0;
   }
-  .flash-timer-box strong {
-    font-size: 12.5px;
+  .flash-sale-banner:not(.is-preview) .flash-sale-timer {
+    gap: 2px;
   }
-  .flash-sale-banner:not(.is-preview) {
-    position: relative;
+  .flash-sale-banner:not(.is-preview) .flash-timer-box {
+    min-width: 24px;
+    padding: 2px 3px;
+    border-radius: 4px;
   }
-  .flash-sale-close {
-    position: absolute;
-    top: 8px;
-    right: 10px;
-    width: 25px;
-    height: 25px;
+  .flash-sale-banner:not(.is-preview) .flash-timer-box strong {
+    font-size: 10px;
+  }
+  .flash-sale-banner:not(.is-preview) .flash-timer-box small {
+    font-size: 7px;
+    margin-top: 0;
+  }
+  .flash-sale-banner:not(.is-preview) .flash-timer-sep {
+    font-size: 9.5px;
+  }
+  .flash-sale-banner:not(.is-preview) .flash-sale-cta {
+    padding: 4px 8px;
+    font-size: 10.5px;
+    gap: 3px;
+  }
+  .flash-sale-banner:not(.is-preview) .flash-sale-cta svg {
+    width: 11px;
+    height: 11px;
+  }
+  .flash-sale-banner:not(.is-preview) .flash-sale-close {
+    position: static;
+    width: 22px;
+    height: 22px;
+  }
+  .flash-sale-banner:not(.is-preview) .flash-sale-close svg {
+    width: 12px;
+    height: 12px;
   }
 }
 

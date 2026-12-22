@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createProductReview, listProductReviews } from '@/lib/repository';
+import { buildRateLimitResponse, checkRateLimit, getClientIp } from '@/lib/rateLimit';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,15 +13,28 @@ export async function GET(_request, context) {
     }
     const data = await listProductReviews(prodId);
     return NextResponse.json(data);
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err?.message || 'রিভিউ লোড করা যায়নি।' },
+      { error: 'রিভিউ লোড করা যায়নি।' },
       { status: 500 }
     );
   }
 }
 
 export async function POST(request, context) {
+  const gate = checkRateLimit({
+    key: 'product-review-post',
+    ip: getClientIp(request),
+    limit: 10,
+    windowMs: 10 * 60 * 1000,
+  });
+  if (!gate.allowed) {
+    return buildRateLimitResponse(
+      gate.retryAfterSec,
+      'অতিরিক্ত রিভিউ পাঠানো হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।'
+    );
+  }
+
   try {
     const { id } = await context.params;
     const body = await request.json();

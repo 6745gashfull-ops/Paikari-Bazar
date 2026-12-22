@@ -1,5 +1,6 @@
 'use client';
 
+import { isSafeImageUrl } from '@/lib/commerce';
 import { useState } from 'react';
 import {
   Award,
@@ -57,7 +58,7 @@ export function CategoryLogo({
 }) {
   const [imgFailed, setImgFailed] = useState(false);
   const src = typeof logoUrl === 'string' ? logoUrl.trim() : '';
-  const showImg = Boolean(src) && !imgFailed && (src.startsWith('/') || src.startsWith('http'));
+  const showImg = Boolean(src) && !imgFailed && isSafeImageUrl(src);
 
   const sizeClass =
     size === 'sm'

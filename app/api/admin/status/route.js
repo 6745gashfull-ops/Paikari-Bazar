@@ -16,9 +16,9 @@ export async function GET(request) {
         ? { id: session.sub, name: session.name, username: session.username }
         : null,
     });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err?.message || 'অ্যাডমিন স্ট্যাটাস যাচাই করা যায়নি।' },
+      { error: 'অ্যাডমিন স্ট্যাটাস যাচাই করা যায়নি।' },
       { status: 500 }
     );
   }

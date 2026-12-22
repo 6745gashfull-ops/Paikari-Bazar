@@ -12,9 +12,9 @@ export async function GET(request) {
   try {
     const categories = await listCategoriesWithSubcategories();
     return NextResponse.json({ categories });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err?.message || 'ক্যাটাগরি লোড করা যায়নি।' },
+      { error: 'ক্যাটাগরি লোড করা যায়নি।' },
       { status: 500 }
     );
   }

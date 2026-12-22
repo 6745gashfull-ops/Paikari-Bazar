@@ -20,9 +20,9 @@ export async function GET(request) {
       publicOnly: true,
     });
     return NextResponse.json({ products });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err?.message || 'পণ্য লোড করা যায়নি।' },
+      { error: 'পণ্য লোড করা যায়নি।' },
       { status: 500 }
     );
   }

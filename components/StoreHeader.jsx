@@ -8,6 +8,7 @@ import { AnimatePresence, motion, useAnimationControls } from 'motion/react';
 import { useCart } from './CartContext';
 import { CartDrawer } from './CartDrawer';
 import { HeaderSearchBar } from './HeaderSearchBar';
+import { FlashSaleBanner } from './FlashSaleBanner';
 import { EASE_EDITORIAL, SPRING_SNAPPY } from './MotionPrimitives';
 import { isSafeImageUrl, toBanglaDigits } from '@/lib/commerce';
 
@@ -71,6 +72,7 @@ export function StoreHeader({ settings }) {
 
   return (
     <>
+      <FlashSaleBanner settings={settings} />
       {showAnnouncement && (
         <motion.div
           className="announcement-bar"

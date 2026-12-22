@@ -1,9 +1,23 @@
 import { NextResponse } from 'next/server';
 import { validateCouponForCart } from '@/lib/repository';
+import { buildRateLimitResponse, checkRateLimit, getClientIp } from '@/lib/rateLimit';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request) {
+  const gate = checkRateLimit({
+    key: 'coupons-validate',
+    ip: getClientIp(request),
+    limit: 40,
+    windowMs: 60 * 1000,
+  });
+  if (!gate.allowed) {
+    return buildRateLimitResponse(
+      gate.retryAfterSec,
+      'অতিরিক্ত কুপন যাচাই করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।'
+    );
+  }
+
   try {
     const body = await request.json();
     const result = await validateCouponForCart(body?.code, body?.items, body?.phone);

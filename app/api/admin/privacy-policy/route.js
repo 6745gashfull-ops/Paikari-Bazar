@@ -12,9 +12,9 @@ export async function GET(request) {
   try {
     const settings = await getSiteSettings();
     return NextResponse.json({ privacy_policy: settings.privacy_policy || '' });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err?.message || 'প্রাইভেসি পলিসি লোড করা যায়নি।' },
+      { error: 'প্রাইভেসি পলিসি লোড করা যায়নি।' },
       { status: 500 }
     );
   }

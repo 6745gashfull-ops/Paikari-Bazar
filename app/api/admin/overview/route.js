@@ -12,9 +12,9 @@ export async function GET(request) {
   try {
     const overview = await getAdminOverview();
     return NextResponse.json(overview);
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err?.message || 'ড্যাশবোর্ড তথ্য লোড করা যায়নি।' },
+      { error: 'ড্যাশবোর্ড তথ্য লোড করা যায়নি।' },
       { status: 500 }
     );
   }

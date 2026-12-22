@@ -7,9 +7,9 @@ export async function GET() {
   try {
     const links = await listSocialLinks({ activeOnly: true });
     return NextResponse.json({ links });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err?.message || 'সোশ্যাল লিংক লোড করা যায়নি।' },
+      { error: 'সোশ্যাল লিংক লোড করা যায়নি।' },
       { status: 500 }
     );
   }

@@ -12,9 +12,9 @@ export async function GET(request) {
   try {
     const orders = await listOrders();
     return NextResponse.json({ orders });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err?.message || 'অর্ডার তালিকা লোড করা যায়নি।' },
+      { error: 'অর্ডার তালিকা লোড করা যায়নি।' },
       { status: 500 }
     );
   }

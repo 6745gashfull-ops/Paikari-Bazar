@@ -12,9 +12,9 @@ export async function GET(request) {
   try {
     const data = await getAdminReviewsGrouped();
     return NextResponse.json(data);
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err?.message || 'রিভিউ তথ্য লোড করা যায়নি।' },
+      { error: 'রিভিউ তথ্য লোড করা যায়নি।' },
       { status: 500 }
     );
   }

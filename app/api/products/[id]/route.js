@@ -11,9 +11,9 @@ export async function GET(_request, context) {
       return NextResponse.json({ error: 'পণ্যটি পাওয়া যায়নি।' }, { status: 404 });
     }
     return NextResponse.json({ product });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err?.message || 'পণ্যের তথ্য লোড করা যায়নি।' },
+      { error: 'পণ্যের তথ্য লোড করা যায়নি।' },
       { status: 500 }
     );
   }

@@ -4,15 +4,35 @@ import { StoreHeader } from '@/components/StoreHeader';
 import { StoreFooter } from '@/components/StoreFooter';
 import { PrivacyPolicyContent } from '@/components/PrivacyPolicyContent';
 import { getSiteSettings, listSocialLinks } from '@/lib/repository';
+import { resolveSiteOrigin, toAbsoluteSeoUrl } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata() {
-  const settings = await getSiteSettings();
+  const [origin, settings] = await Promise.all([resolveSiteOrigin(), getSiteSettings()]);
   const siteName = settings?.site_name || 'পাইকারি বাজার';
+  const title = `প্রাইভেসি ও পলিসি — ${siteName}`;
+  const description = `${siteName} এর গোপনীয়তা নীতিমালা, ব্যক্তিগত তথ্যের নিরাপত্তা এবং রিটার্ন নীতি।`;
+  const ogImage = toAbsoluteSeoUrl(origin, settings?.social_preview_url);
   return {
-    title: `প্রাইভেসি ও পলিসি — ${siteName}`,
-    description: `${siteName} এর গোপনীয়তা নীতিমালা, ব্যক্তিগত তথ্যের নিরাপত্তা এবং রিটার্ন নীতি।`,
+    title,
+    description,
+    alternates: { canonical: '/privacy-policy' },
+    openGraph: {
+      title,
+      description,
+      siteName,
+      locale: 'bn_BD',
+      type: 'article',
+      url: `${origin}/privacy-policy`,
+      ...(ogImage ? { images: [{ url: ogImage, alt: title }] } : {}),
+    },
+    twitter: {
+      card: ogImage ? 'summary_large_image' : 'summary',
+      title,
+      description,
+      ...(ogImage ? { images: [ogImage] } : {}),
+    },
   };
 }
 

@@ -1,29 +1,44 @@
-import { Noto_Serif_Bengali } from 'next/font/google';
+import '@fontsource/noto-serif-bengali/400.css';
+import '@fontsource/noto-serif-bengali/500.css';
+import '@fontsource/noto-serif-bengali/600.css';
+import '@fontsource/noto-serif-bengali/700.css';
+import '@fontsource/noto-serif-bengali/800.css';
 import './globals.css';
 import { CartProvider } from '@/components/CartContext';
 import { AppMotionProvider } from '@/components/MotionPrimitives';
 import { getSiteSettings } from '@/lib/repository';
-
-const notoSerifBengali = Noto_Serif_Bengali({
-  subsets: ['bengali', 'latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-bengali',
-  display: 'swap',
-});
+import { resolveSiteOrigin, toAbsoluteSeoUrl } from '@/lib/seo';
 
 export async function generateMetadata() {
+  const origin = await resolveSiteOrigin();
+  const metadataBase = new URL(origin);
   try {
     const settings = await getSiteSettings();
-    const title = settings.site_title || 'পাইকারি বাজার';
+    const siteName = settings.site_name || 'পাইকারি বাজার';
+    const title = settings.site_title || siteName;
     const description =
       settings.site_description ||
       'সারা দেশে ক্যাশ অন ডেলিভারিতে মানসম্মত পণ্যের পাইকারি ও খুচরা বাজার।';
-    const faviconUrl = (settings.favicon_url || '').trim();
-    const socialPreviewUrl = (settings.social_preview_url || '').trim();
+    const faviconUrl = toAbsoluteSeoUrl(origin, settings.favicon_url);
+    const socialPreviewUrl = toAbsoluteSeoUrl(origin, settings.social_preview_url);
 
     return {
+      metadataBase,
       title,
       description,
+      alternates: {
+        canonical: '/',
+      },
+      robots: {
+        index: true,
+        follow: true,
+        googleBot: {
+          index: true,
+          follow: true,
+          'max-image-preview': 'large',
+          'max-snippet': -1,
+        },
+      },
       ...(faviconUrl
         ? {
             icons: {
@@ -36,7 +51,10 @@ export async function generateMetadata() {
       openGraph: {
         title,
         description,
+        siteName,
+        locale: 'bn_BD',
         type: 'website',
+        url: origin,
         ...(socialPreviewUrl
           ? {
               images: [
@@ -57,15 +75,17 @@ export async function generateMetadata() {
     };
   } catch {
     return {
+      metadataBase,
       title: 'পাইকারি বাজার — গৃহস্থালি ও অফিস সামগ্রীর বিশ্বস্ত ঠিকানা',
       description: 'সারা দেশে ক্যাশ অন ডেলিভারিতে মানসম্মত পণ্য অর্ডার করুন।',
+      alternates: { canonical: '/' },
     };
   }
 }
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="bn" data-scroll-behavior="smooth" className={notoSerifBengali.variable}>
+    <html lang="bn" data-scroll-behavior="smooth">
       <body suppressHydrationWarning>
         <AppMotionProvider>
           <CartProvider>{children}</CartProvider>

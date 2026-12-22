@@ -7,9 +7,9 @@ export async function GET() {
   try {
     const settings = await getSiteSettings();
     return NextResponse.json({ settings });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err?.message || 'সেটিংস লোড করা যায়নি।' },
+      { error: 'সেটিংস লোড করা যায়নি।' },
       { status: 500 }
     );
   }

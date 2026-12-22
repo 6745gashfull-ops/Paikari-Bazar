@@ -1,10 +1,24 @@
 import { NextResponse } from 'next/server';
 import { validateCheckoutPayload } from '@/lib/commerce';
 import { createOrder } from '@/lib/repository';
+import { buildRateLimitResponse, checkRateLimit, getClientIp } from '@/lib/rateLimit';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request) {
+  const gate = checkRateLimit({
+    key: 'orders-create',
+    ip: getClientIp(request),
+    limit: 20,
+    windowMs: 10 * 60 * 1000,
+  });
+  if (!gate.allowed) {
+    return buildRateLimitResponse(
+      gate.retryAfterSec,
+      'অতিরিক্ত অর্ডার অনুরোধ পাঠানো হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।'
+    );
+  }
+
   try {
     const body = await request.json();
     const validation = validateCheckoutPayload(body);
@@ -33,9 +47,9 @@ export async function POST(request) {
     }
 
     return NextResponse.json({ order: result.order }, { status: 201 });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err?.message || 'অবৈধ অর্ডার তথ্য।' },
+      { error: 'অবৈধ অর্ডার তথ্য।' },
       { status: 400 }
     );
   }

@@ -15,9 +15,9 @@ export async function GET(request) {
       return NextResponse.json({ error: 'অ্যাডমিন প্রোফাইল পাওয়া যায়নি।' }, { status: 404 });
     }
     return NextResponse.json({ admin: profile });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err?.message || 'প্রোফাইল লোড করা যায়নি।' },
+      { error: 'প্রোফাইল লোড করা যায়নি।' },
       { status: 500 }
     );
   }

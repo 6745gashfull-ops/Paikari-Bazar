@@ -12,9 +12,9 @@ export async function GET(request) {
   try {
     const dashboard = await getReferralDashboard();
     return NextResponse.json(dashboard);
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err?.message || 'রেফারেল তথ্য লোড করা যায়নি।' },
+      { error: 'রেফারেল তথ্য লোড করা যায়নি।' },
       { status: 500 }
     );
   }

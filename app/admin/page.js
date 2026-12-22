@@ -8,6 +8,7 @@ export async function generateMetadata() {
   return {
     title: `অ্যাডমিন প্যানেল — ${settings?.site_name || 'পাইকারি বাজার'}`,
     description: 'পণ্য, ক্যাটাগরি, অর্ডার এবং ওয়েবসাইট সেটিংস পরিচালনা করুন।',
+    robots: { index: false, follow: false },
   };
 }
 
