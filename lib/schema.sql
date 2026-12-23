@@ -177,6 +177,22 @@ CREATE TABLE IF NOT EXISTS social_links (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS github_images_config (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  github_image_token TEXT NOT NULL DEFAULT '',
+  github_image_repo VARCHAR(160) NOT NULL DEFAULT '',
+  github_image_branch VARCHAR(80) NOT NULL DEFAULT 'main',
+  webp_quality INTEGER NOT NULL DEFAULT 92 CHECK (webp_quality >= 75 AND webp_quality <= 100),
+  max_image_width INTEGER NOT NULL DEFAULT 1600 CHECK (max_image_width >= 600 AND max_image_width <= 4000),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS rate_limits (
+  bucket_key VARCHAR(180) PRIMARY KEY,
+  count INTEGER NOT NULL DEFAULT 1 CHECK (count >= 0),
+  expires_at TIMESTAMPTZ NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_subcategories_category ON subcategories(category_id);
 CREATE INDEX IF NOT EXISTS idx_products_category ON products(category_id);
 CREATE INDEX IF NOT EXISTS idx_products_subcategory ON products(subcategory_id);
@@ -189,3 +205,4 @@ CREATE INDEX IF NOT EXISTS idx_hero_slides_order ON hero_slides(display_order, i
 CREATE INDEX IF NOT EXISTS idx_product_reviews_product ON product_reviews(product_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_coupons_code ON coupons(code);
 CREATE INDEX IF NOT EXISTS idx_social_links_order ON social_links(sort_order ASC, id ASC);
+CREATE INDEX IF NOT EXISTS idx_rate_limits_expires ON rate_limits(expires_at);

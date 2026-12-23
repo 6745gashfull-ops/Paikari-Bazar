@@ -53,6 +53,14 @@ export async function POST(request) {
       );
     }
 
+    const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
+    if (Number(file.size) > MAX_UPLOAD_BYTES) {
+      return NextResponse.json(
+        { error: 'ছবির ফাইল ১৫ মেগাবাইটের কম হতে হবে।' },
+        { status: 413 }
+      );
+    }
+
     const arrayBuffer = await file.arrayBuffer();
     const inputBuffer = Buffer.from(arrayBuffer);
     const clientOriginalSize = Math.max(0, Number(formData.get('originalSize')) || 0);

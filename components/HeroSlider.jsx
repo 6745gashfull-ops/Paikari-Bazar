@@ -142,7 +142,6 @@ export function HeroSlider({ slides = [] }) {
               <div className="hero-slide-img-wrap">
                 {slideSrc ? (
                   <>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={slideSrc}
                       alt={productTitle || `পাইকারি বাজার ব্যানার ${toBanglaDigits(idx + 1)}`}

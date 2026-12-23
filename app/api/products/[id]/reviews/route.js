@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createProductReview, listProductReviews } from '@/lib/repository';
-import { buildRateLimitResponse, checkRateLimit, getClientIp } from '@/lib/rateLimit';
+import { buildRateLimitResponse, checkRateLimitAsync, getClientIp } from '@/lib/rateLimit';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,7 +22,7 @@ export async function GET(_request, context) {
 }
 
 export async function POST(request, context) {
-  const gate = checkRateLimit({
+  const gate = await checkRateLimitAsync({
     key: 'product-review-post',
     ip: getClientIp(request),
     limit: 10,

@@ -76,7 +76,7 @@ export default async function HomePage() {
         description: siteDesc,
         url: origin,
         ...(logoUrl ? { logo: logoUrl, image: logoUrl } : {}),
-        ...(settings?.support_phone ? { telephone: settings.support_phone } : {}),
+        ...(settings?.contact_phone ? { telephone: settings.contact_phone } : {}),
         ...(sameAs.length > 0 ? { sameAs } : {}),
       },
       {

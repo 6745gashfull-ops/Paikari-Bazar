@@ -5,7 +5,7 @@ import { X } from 'lucide-react';
 import { motion } from 'motion/react';
 import { EASE_EDITORIAL } from './MotionPrimitives';
 import { buildAdminHeaders } from '@/lib/adminClient';
-import { slugify, validateAsciiSlugInput } from '@/lib/commerce';
+import { hasNonAsciiChars, slugify, validateAsciiSlugInput } from '@/lib/commerce';
 import { AdminImageUploadField } from './AdminImageUploadField';
 
 export function AdminProductModal({
@@ -69,8 +69,15 @@ export function AdminProductModal({
       return;
     }
 
-    const slugCheck = validateAsciiSlugInput(slug);
-    if (!slugCheck.ok) {
+    const trimmedSlug = slug.trim();
+    const prevProductSlug = String(product?.slug || '').trim();
+    const keepsLegacySlug =
+      isEditing &&
+      Boolean(trimmedSlug) &&
+      hasNonAsciiChars(prevProductSlug) &&
+      trimmedSlug === prevProductSlug;
+    const slugCheck = validateAsciiSlugInput(trimmedSlug);
+    if (!slugCheck.ok && !keepsLegacySlug) {
       setError(slugCheck.error);
       return;
     }

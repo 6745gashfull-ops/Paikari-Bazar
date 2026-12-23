@@ -72,7 +72,6 @@ export function CategoryLogo({
   return (
     <span className={`${sizeClass} ${active ? 'is-active' : ''}`} aria-hidden="true">
       {showImg ? (
-        // eslint-disable-next-line @next/next/no-img-element
         <img
           src={src}
           alt={name}

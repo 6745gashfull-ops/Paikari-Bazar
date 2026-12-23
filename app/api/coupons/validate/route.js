@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 import { validateCouponForCart } from '@/lib/repository';
-import { buildRateLimitResponse, checkRateLimit, getClientIp } from '@/lib/rateLimit';
+import { buildRateLimitResponse, checkRateLimitAsync, getClientIp } from '@/lib/rateLimit';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request) {
-  const gate = checkRateLimit({
+  const gate = await checkRateLimitAsync({
     key: 'coupons-validate',
     ip: getClientIp(request),
     limit: 40,

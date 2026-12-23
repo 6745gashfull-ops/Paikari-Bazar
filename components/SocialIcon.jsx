@@ -26,7 +26,6 @@ export function SocialIcon({ platform, iconUrl = '', size = 18 }) {
 
   if (safeIconUrl && failedUrl !== safeIconUrl) {
     return (
-      /* eslint-disable-next-line @next/next/no-img-element */
       <img
         src={safeIconUrl}
         alt=""

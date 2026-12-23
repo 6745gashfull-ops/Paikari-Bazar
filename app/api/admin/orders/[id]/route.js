@@ -17,7 +17,11 @@ export async function PATCH(request, context) {
       return NextResponse.json({ error: result.error }, { status: result.status || 400 });
     }
     return NextResponse.json({ order: result.order });
-  } catch {
-    return NextResponse.json({ error: 'অর্ডার স্ট্যাটাস আপডেট করা যায়নি।' }, { status: 400 });
+  } catch (err) {
+    const status = Number(err?.status) || 400;
+    return NextResponse.json(
+      { error: status === 503 ? err.message : 'অর্ডার স্ট্যাটাস আপডেট করা যায়নি।' },
+      { status }
+    );
   }
 }

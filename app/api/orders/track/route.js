@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 import { validateOrderTrackPayload } from '@/lib/commerce';
 import { trackOrdersByPhone } from '@/lib/repository';
-import { buildRateLimitResponse, checkRateLimit, getClientIp } from '@/lib/rateLimit';
+import { buildRateLimitResponse, checkRateLimitAsync, getClientIp } from '@/lib/rateLimit';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request) {
-  const gate = checkRateLimit({
+  const gate = await checkRateLimitAsync({
     key: 'orders-track',
     ip: getClientIp(request),
     limit: 30,

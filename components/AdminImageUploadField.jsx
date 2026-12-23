@@ -239,7 +239,6 @@ export function AdminImageUploadField({
           onDrop={handleDrop}
         >
           <div className={`img-upload-thumb is-${previewVariant}`}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={trimmedUrl}
               alt={`${label} প্রিভিউ`}

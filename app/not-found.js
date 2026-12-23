@@ -7,6 +7,11 @@ import { getSiteSettings, listSocialLinks } from '@/lib/repository';
 
 export const dynamic = 'force-dynamic';
 
+export const metadata = {
+  title: '৪০৪ - পেজটি পাওয়া যায়নি — পাইকারি বাজার',
+  robots: { index: false, follow: false },
+};
+
 export default async function NotFoundPage() {
   const [settings, socialLinks] = await Promise.all([
     getSiteSettings().catch(() => ({ site_name: 'পাইকারি বাজার' })),

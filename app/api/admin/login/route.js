@@ -5,13 +5,13 @@ import {
   isSessionSecretConfigured,
   signAdminToken,
 } from '@/lib/auth';
-import { buildRateLimitResponse, checkRateLimit, getClientIp, resetRateLimit } from '@/lib/rateLimit';
+import { buildRateLimitResponse, checkRateLimitAsync, getClientIp, resetRateLimitAsync } from '@/lib/rateLimit';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request) {
   const ip = getClientIp(request);
-  const gate = checkRateLimit({
+  const gate = await checkRateLimitAsync({
     key: 'admin-login',
     ip,
     limit: 12,
@@ -40,7 +40,7 @@ export async function POST(request) {
     if (!result.ok) {
       return NextResponse.json({ error: result.error }, { status: 401 });
     }
-    resetRateLimit({ key: 'admin-login', ip });
+    await resetRateLimitAsync({ key: 'admin-login', ip });
     const token = signAdminToken(result.admin);
     const response = NextResponse.json({ admin: result.admin, token });
     return attachAdminSessionCookie(response, request, token);

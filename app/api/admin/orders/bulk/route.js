@@ -19,7 +19,11 @@ export async function PATCH(request) {
       ok: true,
       updatedCount: result.updatedCount,
     });
-  } catch {
-    return NextResponse.json({ error: 'অর্ডার বাল্ক আপডেট করা যায়নি।' }, { status: 400 });
+  } catch (err) {
+    const status = Number(err?.status) || 400;
+    return NextResponse.json(
+      { error: status === 503 ? err.message : 'অর্ডার বাল্ক আপডেট করা যায়নি।' },
+      { status }
+    );
   }
 }

@@ -92,7 +92,6 @@ export function StorefrontClient({
                     <div className="category-square-media">
                       {cardImg ? (
                         <>
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={cardImg}
                             alt={cat.name}

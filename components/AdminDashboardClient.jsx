@@ -55,6 +55,7 @@ import {
   buildReferralsCsv,
   computePayoutDeduction,
   formatCurrency,
+  hasNonAsciiChars,
   isSafeImageUrl,
   slugify,
   toBanglaDigits,
@@ -164,6 +165,7 @@ export function AdminDashboardClient({ initialSettings }) {
 
   // Category tab
   const [editingCategoryId, setEditingCategoryId] = useState(null);
+  const [editingCategoryPrevSlug, setEditingCategoryPrevSlug] = useState('');
   const [catName, setCatName] = useState('');
   const [catSlug, setCatSlug] = useState('');
   const [catSlugTouched, setCatSlugTouched] = useState(false);
@@ -172,10 +174,12 @@ export function AdminDashboardClient({ initialSettings }) {
   const [catIcon, setCatIcon] = useState('Package');
   const [catLogoUrl, setCatLogoUrl] = useState('');
   const [catSaving, setCatSaving] = useState(false);
+  const [catFormError, setCatFormError] = useState('');
   const [confirmDeleteCatId, setConfirmDeleteCatId] = useState(null);
 
   // Subcategory form
   const [editingSubId, setEditingSubId] = useState(null);
+  const [editingSubPrevSlug, setEditingSubPrevSlug] = useState('');
   const [subCatId, setSubCatId] = useState('');
   const [subName, setSubName] = useState('');
   const [subSlug, setSubSlug] = useState('');
@@ -183,6 +187,7 @@ export function AdminDashboardClient({ initialSettings }) {
   const [subIcon, setSubIcon] = useState('Tag');
   const [subLogoUrl, setSubLogoUrl] = useState('');
   const [subSaving, setSubSaving] = useState(false);
+  const [subFormError, setSubFormError] = useState('');
   const [confirmDeleteSubId, setConfirmDeleteSubId] = useState(null);
 
   // Orders tab
@@ -640,6 +645,7 @@ export function AdminDashboardClient({ initialSettings }) {
 
   function resetCategoryForm() {
     setEditingCategoryId(null);
+    setEditingCategoryPrevSlug('');
     setCatName('');
     setCatSlug('');
     setCatSlugTouched(false);
@@ -647,10 +653,12 @@ export function AdminDashboardClient({ initialSettings }) {
     setCatOrder(String(categories.length + 1));
     setCatIcon('Package');
     setCatLogoUrl('');
+    setCatFormError('');
   }
 
   function startEditCategory(cat) {
     setEditingCategoryId(cat.id);
+    setEditingCategoryPrevSlug(String(cat.slug || '').trim());
     setCatName(cat.name || '');
     setCatSlug(cat.slug || '');
     setCatSlugTouched(true);
@@ -658,12 +666,21 @@ export function AdminDashboardClient({ initialSettings }) {
     setCatOrder(String(cat.display_order ?? 0));
     setCatIcon(cat.logo_icon || 'Package');
     setCatLogoUrl(cat.logo_url || '');
+    setCatFormError('');
   }
 
   async function handleSaveCategory(e) {
     e.preventDefault();
-    const slugCheck = validateAsciiSlugInput(catSlug);
-    if (!slugCheck.ok) {
+    setCatFormError('');
+    const trimmedSlug = catSlug.trim();
+    const keepsLegacySlug =
+      Boolean(editingCategoryId) &&
+      Boolean(trimmedSlug) &&
+      hasNonAsciiChars(editingCategoryPrevSlug) &&
+      trimmedSlug === editingCategoryPrevSlug;
+    const slugCheck = validateAsciiSlugInput(trimmedSlug);
+    if (!slugCheck.ok && !keepsLegacySlug) {
+      setCatFormError(slugCheck.error);
       showToast('error', slugCheck.error);
       return;
     }
@@ -678,7 +695,7 @@ export function AdminDashboardClient({ initialSettings }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: catName,
-          slug: catSlug.trim(),
+          slug: trimmedSlug,
           description: catDesc,
           display_order: Number(catOrder) || 0,
           logo_icon: catIcon,
@@ -687,7 +704,9 @@ export function AdminDashboardClient({ initialSettings }) {
       });
       if (unauthorized) return;
       if (!res.ok) {
-        showToast('error', data?.error || 'ক্যাটাগরি সংরক্ষণ করা যায়নি।');
+        const msg = data?.error || 'ক্যাটাগরি সংরক্ষণ করা যায়নি।';
+        setCatFormError(msg);
+        showToast('error', msg);
         setCatSaving(false);
         return;
       }
@@ -695,6 +714,7 @@ export function AdminDashboardClient({ initialSettings }) {
       showToast('ok', isEdit ? 'ক্যাটাগরি আপডেট হয়েছে।' : 'নতুন ক্যাটাগরি যোগ হয়েছে।');
       await refreshDashboardData();
     } catch {
+      setCatFormError('নেটওয়ার্ক সমস্যা হয়েছে।');
       showToast('error', 'নেটওয়ার্ক সমস্যা হয়েছে।');
     } finally {
       setCatSaving(false);
@@ -723,27 +743,39 @@ export function AdminDashboardClient({ initialSettings }) {
 
   function resetSubcategoryForm() {
     setEditingSubId(null);
+    setEditingSubPrevSlug('');
     setSubName('');
     setSubSlug('');
     setSubSlugTouched(false);
     setSubIcon('Tag');
     setSubLogoUrl('');
+    setSubFormError('');
   }
 
   function startEditSubcategory(sub) {
     setEditingSubId(sub.id);
+    setEditingSubPrevSlug(String(sub.slug || '').trim());
     setSubCatId(String(sub.category_id));
     setSubName(sub.name || '');
     setSubSlug(sub.slug || '');
     setSubSlugTouched(true);
     setSubIcon(sub.logo_icon || 'Tag');
     setSubLogoUrl(sub.logo_url || '');
+    setSubFormError('');
   }
 
   async function handleSaveSubcategory(e) {
     e.preventDefault();
-    const slugCheck = validateAsciiSlugInput(subSlug);
-    if (!slugCheck.ok) {
+    setSubFormError('');
+    const trimmedSlug = subSlug.trim();
+    const keepsLegacySlug =
+      Boolean(editingSubId) &&
+      Boolean(trimmedSlug) &&
+      hasNonAsciiChars(editingSubPrevSlug) &&
+      trimmedSlug === editingSubPrevSlug;
+    const slugCheck = validateAsciiSlugInput(trimmedSlug);
+    if (!slugCheck.ok && !keepsLegacySlug) {
+      setSubFormError(slugCheck.error);
       showToast('error', slugCheck.error);
       return;
     }
@@ -759,14 +791,16 @@ export function AdminDashboardClient({ initialSettings }) {
         body: JSON.stringify({
           category_id: Number(subCatId),
           name: subName,
-          slug: subSlug.trim(),
+          slug: trimmedSlug,
           logo_icon: subIcon,
           logo_url: subLogoUrl,
         }),
       });
       if (unauthorized) return;
       if (!res.ok) {
-        showToast('error', data?.error || 'সাব-ক্যাটাগরি সংরক্ষণ করা যায়নি।');
+        const msg = data?.error || 'সাব-ক্যাটাগরি সংরক্ষণ করা যায়নি।';
+        setSubFormError(msg);
+        showToast('error', msg);
         setSubSaving(false);
         return;
       }
@@ -774,6 +808,7 @@ export function AdminDashboardClient({ initialSettings }) {
       showToast('ok', isEdit ? 'সাব-ক্যাটাগরি আপডেট হয়েছে।' : 'নতুন সাব-ক্যাটাগরি যোগ হয়েছে।');
       await refreshDashboardData();
     } catch {
+      setSubFormError('নেটওয়ার্ক সমস্যা হয়েছে।');
       showToast('error', 'নেটওয়ার্ক সমস্যা হয়েছে।');
     } finally {
       setSubSaving(false);
@@ -1831,9 +1866,17 @@ export function AdminDashboardClient({ initialSettings }) {
                         placeholder="যেমন: lighting বা home-decor"
                       />
                       <span style={{ fontSize: '12px', color: 'var(--ink-muted)' }}>
-                        লিংক:{' '}
-                        <code>/categories/{slugify(catSlug) || 'auto-cat-slug'}</code> — খালি রাখলে
-                        স্বয়ংক্রিয় ইংরেজি স্লাগ তৈরি হবে (বাংলা নাম স্লাগ হবে না)।
+                        {editingCategoryId &&
+                        hasNonAsciiChars(editingCategoryPrevSlug) &&
+                        catSlug.trim() === editingCategoryPrevSlug ? (
+                          <>আগের স্লাগটি বাংলায় আছে — চাইলে ইংরেজি স্লাগ দিন, অথবা রেখে দিলে আগের লিংক ঠিক রেখেই আপডেট সংরক্ষণ হবে।</>
+                        ) : (
+                          <>
+                            লিংক:{' '}
+                            <code>/categories/{slugify(catSlug) || 'auto-cat-slug'}</code> — খালি রাখলে
+                            স্বয়ংক্রিয় ইংরেজি স্লাগ তৈরি হবে (বাংলা নাম স্লাগ হবে না)।
+                          </>
+                        )}
                       </span>
                     </div>
 
@@ -1863,6 +1906,12 @@ export function AdminDashboardClient({ initialSettings }) {
                       onUnauthorized={handleUnauthorized}
                       onOpenGitHubConfig={() => setActiveTab('github_image_config')}
                     />
+
+                    {catFormError && (
+                      <div className="alert-box is-error" role="alert">
+                        {catFormError}
+                      </div>
+                    )}
 
                     <button type="submit" className="btn btn-primary" disabled={catSaving}>
                       {catSaving
@@ -2007,9 +2056,17 @@ export function AdminDashboardClient({ initialSettings }) {
                         placeholder="যেমন: table-lamp"
                       />
                       <span style={{ fontSize: '12px', color: 'var(--ink-muted)' }}>
-                        লিংক:{' '}
-                        <code>?sub={slugify(subSlug) || 'auto-sub-slug'}</code> — খালি রাখলে
-                        স্বয়ংক্রিয় ইংরেজি স্লাগ তৈরি হবে (বাংলা নাম স্লাগ হবে না)।
+                        {editingSubId &&
+                        hasNonAsciiChars(editingSubPrevSlug) &&
+                        subSlug.trim() === editingSubPrevSlug ? (
+                          <>আগের স্লাগটি বাংলায় আছে — চাইলে ইংরেজি স্লাগ দিন, অথবা রেখে দিলে আগের লিংক ঠিক রেখেই আপডেট সংরক্ষণ হবে।</>
+                        ) : (
+                          <>
+                            লিংক:{' '}
+                            <code>?sub={slugify(subSlug) || 'auto-sub-slug'}</code> — খালি রাখলে
+                            স্বয়ংক্রিয় ইংরেজি স্লাগ তৈরি হবে (বাংলা নাম স্লাগ হবে না)।
+                          </>
+                        )}
                       </span>
                     </div>
 
@@ -2025,6 +2082,12 @@ export function AdminDashboardClient({ initialSettings }) {
                       onUnauthorized={handleUnauthorized}
                       onOpenGitHubConfig={() => setActiveTab('github_image_config')}
                     />
+
+                    {subFormError && (
+                      <div className="alert-box is-error" role="alert">
+                        {subFormError}
+                      </div>
+                    )}
 
                     <button type="submit" className="btn btn-primary" disabled={subSaving}>
                       {subSaving
@@ -3022,7 +3085,6 @@ function HeroSlidesTabView({
                 ব্যানার প্রিভিউ
               </span>
               <div className="admin-slide-preview">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={previewSrc}
                   alt={selectedProduct?.name || 'স্লাইড প্রিভিউ'}
@@ -3075,7 +3137,6 @@ function HeroSlidesTabView({
             {slides.map((slide, idx) => (
               <div key={slide.id} className="admin-slide-item">
                 <div className="admin-slide-item-thumb">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={slide.image_url}
                     alt={slide.product_name || `স্লাইড ${toBanglaDigits(idx + 1)}`}

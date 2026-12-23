@@ -164,7 +164,6 @@ export function CategoryPageClient({
               <div className="category-square-media">
                 {categoryCoverImage ? (
                   <>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={categoryCoverImage}
                       alt={`সকল ${category.name}`}
@@ -210,7 +209,6 @@ export function CategoryPageClient({
                   <div className="category-square-media">
                     {subImg ? (
                       <>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={subImg}
                           alt={sub.name}
@@ -365,7 +363,6 @@ export function CategoryPageClient({
                           <div className="category-square-media">
                             {otherImg ? (
                               <>
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
                                   src={otherImg}
                                   alt={cat.name}

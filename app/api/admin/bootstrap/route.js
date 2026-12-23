@@ -5,13 +5,13 @@ import {
   isSessionSecretConfigured,
   signAdminToken,
 } from '@/lib/auth';
-import { buildRateLimitResponse, checkRateLimit, getClientIp } from '@/lib/rateLimit';
+import { buildRateLimitResponse, checkRateLimitAsync, getClientIp } from '@/lib/rateLimit';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request) {
   const ip = getClientIp(request);
-  const gate = checkRateLimit({
+  const gate = await checkRateLimitAsync({
     key: 'admin-bootstrap',
     ip,
     limit: 6,
