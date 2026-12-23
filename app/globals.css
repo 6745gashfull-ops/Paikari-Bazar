@@ -8303,5 +8303,312 @@ body {
   color: var(--accent);
 }
 
+/* ==========================================================================
+   GitHub Image Upload Field & Config Tab (Website Color Palette)
+   ========================================================================== */
+
+.img-upload-label-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.img-upload-folder-hint {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.img-upload-dropzone {
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-subtle) 100%);
+  transition: border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+}
+
+.img-upload-dropzone:hover,
+.img-upload-dropzone.is-drag {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, var(--accent-tint) 0%, var(--bg-surface) 100%);
+  box-shadow: 0 6px 18px rgba(200, 10, 115, 0.12);
+}
+
+.img-upload-dropzone.is-busy {
+  opacity: 0.85;
+}
+
+.img-upload-trigger-btn {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  color: var(--ink-primary);
+}
+
+.img-upload-icon-plate {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--brand-gradient);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.img-upload-trigger-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.img-upload-trigger-copy strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.img-upload-trigger-copy span {
+  font-size: 12px;
+  color: var(--ink-secondary);
+  line-height: 1.4;
+}
+
+.img-upload-action-pill {
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.img-upload-preview-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  transition: border-color 180ms ease, background 180ms ease;
+}
+
+.img-upload-preview-card.is-drag {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+}
+
+.img-upload-thumb {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-subtle);
+  background: #ffffff;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.img-upload-thumb.is-wide,
+.img-upload-thumb.is-banner {
+  width: 124px;
+  height: 72px;
+}
+
+.img-upload-thumb.is-logo {
+  width: 120px;
+  height: 54px;
+  padding: 4px;
+}
+
+.img-upload-thumb.is-favicon,
+.img-upload-thumb.is-icon {
+  width: 52px;
+  height: 52px;
+  padding: 4px;
+}
+
+.img-upload-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.img-upload-thumb.is-square img,
+.img-upload-thumb.is-wide img,
+.img-upload-thumb.is-banner img {
+  object-fit: cover;
+}
+
+.img-upload-preview-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.img-upload-status-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-secondary);
+}
+
+.img-upload-meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.img-upload-saved-note {
+  color: var(--status-delivered);
+  font-weight: 700;
+}
+
+.img-upload-preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.img-upload-error-box {
+  margin-top: 4px;
+  padding: 10px 12px;
+  border-radius: var(--radius-xs);
+  border: 1px solid rgba(180, 35, 24, 0.25);
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.img-upload-spin {
+  animation: imgUploadSpin 1s linear infinite;
+}
+
+@keyframes imgUploadSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.gh-config-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.gh-config-status-text {
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.gh-folder-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gh-folder-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.gh-folder-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.gh-folder-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.gh-folder-path {
+  font-size: 12px;
+  color: var(--accent-secondary);
+  background: var(--bg-subtle);
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  width: fit-content;
+}
+
+.gh-guide-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+@media (max-width: 960px) {
+  .gh-config-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .img-upload-trigger-btn {
+    flex-wrap: wrap;
+    padding: 12px;
+  }
+
+  .img-upload-action-pill {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .img-upload-preview-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .img-upload-thumb.is-wide,
+  .img-upload-thumb.is-banner {
+    width: 100%;
+    height: 110px;
+  }
+}
+
+
 
 

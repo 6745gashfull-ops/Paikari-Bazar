@@ -12,8 +12,9 @@ import {
   toBanglaDigits,
 } from '@/lib/commerce';
 import { buildAdminHeaders } from '@/lib/adminClient';
+import { AdminImageUploadField } from './AdminImageUploadField';
 
-export function AdminSocialLinksTab({ token, showToast, onUnauthorized }) {
+export function AdminSocialLinksTab({ token, showToast, onUnauthorized, onOpenGitHubConfig }) {
   const [links, setLinks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -293,43 +294,19 @@ export function AdminSocialLinksTab({ token, showToast, onUnauthorized }) {
             />
           </div>
 
-          <div className="field-group">
-            <label htmlFor="social_icon_url" className="field-label">
-              আইকন লিংক <span className="field-optional">(ঐচ্ছিক)</span>
-            </label>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <input
-                id="social_icon_url"
-                type="text"
-                className="field-input"
-                value={iconUrl}
-                onChange={(e) => setIconUrl(e.target.value)}
-                placeholder="https://example.com/icon.png"
-                maxLength={600}
-                style={{ flex: 1, minWidth: 0 }}
-              />
-              <span
-                className={`admin-social-badge ${
-                  iconUrl.trim() && isSafeImageUrl(iconUrl.trim()) ? 'has-custom-icon' : ''
-                }`}
-                style={{
-                  width: '38px',
-                  height: '38px',
-                  backgroundColor:
-                    iconUrl.trim() && isSafeImageUrl(iconUrl.trim())
-                      ? 'transparent'
-                      : activePlatformMeta.color,
-                }}
-                title="আইকন প্রিভিউ"
-                aria-hidden="true"
-              >
-                <SocialIcon platform={platform} iconUrl={iconUrl.trim()} size={18} />
-              </span>
-            </div>
-            <span style={{ fontSize: '12px', color: 'var(--ink-muted)' }}>
-              ফাঁকা রাখলে প্ল্যাটফর্মের অটো আইকন দেখাবে।
-            </span>
-          </div>
+          <AdminImageUploadField
+            id="social_icon_url"
+            label="কাস্টম আইকন ছবি"
+            target="social_icon"
+            hint={label || platform}
+            value={iconUrl}
+            onChange={setIconUrl}
+            token={token}
+            previewVariant="icon"
+            helperText="ফাঁকা রাখলে প্ল্যাটফর্মের অটো আইকন দেখাবে।"
+            onUnauthorized={onUnauthorized}
+            onOpenGitHubConfig={onOpenGitHubConfig}
+          />
 
           <div className="form-row-2">
             <div className="field-group">

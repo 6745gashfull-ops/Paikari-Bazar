@@ -6,6 +6,7 @@ import { motion } from 'motion/react';
 import { EASE_EDITORIAL } from './MotionPrimitives';
 import { buildAdminHeaders } from '@/lib/adminClient';
 import { slugify, validateAsciiSlugInput } from '@/lib/commerce';
+import { AdminImageUploadField } from './AdminImageUploadField';
 
 export function AdminProductModal({
   product,
@@ -15,6 +16,7 @@ export function AdminProductModal({
   onClose,
   onSaved,
   onUnauthorized,
+  onOpenGitHubConfig,
 }) {
   const isEditing = Boolean(product?.id);
   const initialCatId =
@@ -345,19 +347,19 @@ export function AdminProductModal({
             />
           </div>
 
-          <div className="field-group">
-            <label htmlFor="prod_img_url" className="field-label">
-              ছবির লিংক (Image URL) <span className="field-optional">(ঐচ্ছিক)</span>
-            </label>
-            <input
-              id="prod_img_url"
-              type="text"
-              className="field-input"
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              placeholder="https://example.com/product.jpg"
-            />
-          </div>
+          <AdminImageUploadField
+            id="prod_img_url"
+            label="পণ্যের ছবি"
+            target="product"
+            hint={englishName || slug || name}
+            value={imageUrl}
+            onChange={setImageUrl}
+            token={token}
+            previewVariant="square"
+            helperText="আপলোড করার সাথে সাথেই ছবি অটোমেটিক উচ্চ-মানের WebP ফরম্যাটে সেভ হবে।"
+            onUnauthorized={onUnauthorized}
+            onOpenGitHubConfig={onOpenGitHubConfig}
+          />
 
           <div className="field-group">
             <label htmlFor="prod_short_desc" className="field-label">

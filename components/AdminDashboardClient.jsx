@@ -10,6 +10,7 @@ import {
   Edit2,
   ExternalLink,
   FolderTree,
+  HardDriveUpload,
   Images,
   LayoutDashboard,
   Link2,
@@ -42,6 +43,8 @@ import { AdminSocialLinksTab } from './AdminSocialLinksTab';
 import { AdminFlashSaleTab } from './AdminFlashSaleTab';
 import { AdminOverviewInsights } from './AdminOverviewInsights';
 import { AdminInvoiceModal } from './AdminInvoiceModal';
+import { AdminImageUploadField } from './AdminImageUploadField';
+import { AdminGitHubImageConfigTab } from './AdminGitHubImageConfigTab';
 import { ProductVisual } from './ProductVisual';
 import { CategoryLogo } from './CategoryLogo';
 import { BrandLoader } from './BrandLoader';
@@ -86,6 +89,7 @@ const TAB_LABELS = {
   social: 'সোশ্যাল লিংক',
   privacy: 'প্রাইভেসি ও পলিসি',
   settings: 'সেটিংস',
+  github_image_config: 'GitHub ইমেজ কনফিগ',
   profile: 'প্রোফাইল',
 };
 
@@ -102,6 +106,7 @@ const ADMIN_NAV_ITEMS = [
   { key: 'social', label: 'সোশ্যাল লিংক', Icon: Link2 },
   { key: 'privacy', label: 'প্রাইভেসি ও পলিসি', Icon: ShieldCheck },
   { key: 'settings', label: 'সেটিংস', Icon: Settings },
+  { key: 'github_image_config', label: 'GitHub ইমেজ কনফিগ', Icon: HardDriveUpload },
   { key: 'profile', label: 'প্রোফাইল', Icon: UserCog },
 ];
 
@@ -254,6 +259,9 @@ export function AdminDashboardClient({ initialSettings }) {
   });
   const [deletingReviewId, setDeletingReviewId] = useState(null);
 
+  // GitHub image config tab
+  const [githubImageConfig, setGithubImageConfig] = useState(null);
+
   // Profile tab
   const [profileName, setProfileName] = useState('');
   const [profilePhone, setProfilePhone] = useState('');
@@ -344,6 +352,7 @@ export function AdminDashboardClient({ initialSettings }) {
       '/api/admin/profile',
       '/api/admin/hero-slides',
       '/api/admin/reviews',
+      '/api/admin/github-image-config',
     ];
 
     Promise.all(
@@ -361,7 +370,7 @@ export function AdminDashboardClient({ initialSettings }) {
           setLoadingData(false);
           return;
         }
-        const [ovRes, prodRes, catRes, ordRes, setRes, refRes, profRes, slideRes, revRes] =
+        const [ovRes, prodRes, catRes, ordRes, setRes, refRes, profRes, slideRes, revRes, ghCfgRes] =
           results.map((r) => r.data);
         setOverview(ovRes);
         const prodList = Array.isArray(prodRes?.products) ? prodRes.products : [];
@@ -394,6 +403,9 @@ export function AdminDashboardClient({ initialSettings }) {
           setProfileName(profRes.admin.name || '');
           setProfilePhone(profRes.admin.phone || '');
           setProfileUsername(profRes.admin.username || '');
+        }
+        if (ghCfgRes?.config) {
+          setGithubImageConfig(ghCfgRes.config);
         }
         setLoadingData(false);
       })
@@ -446,13 +458,14 @@ export function AdminDashboardClient({ initialSettings }) {
       '/api/admin/profile',
       '/api/admin/hero-slides',
       '/api/admin/reviews',
+      '/api/admin/github-image-config',
     ];
     try {
       const results = await Promise.all(
         urls.map((url) => adminFetch(url, { token: activeToken }))
       );
       if (results.some((r) => r.unauthorized)) return;
-      const [ovRes, prodRes, catRes, ordRes, setRes, refRes, profRes, slideRes, revRes] =
+      const [ovRes, prodRes, catRes, ordRes, setRes, refRes, profRes, slideRes, revRes, ghCfgRes] =
         results.map((r) => r.data);
       setOverview(ovRes);
       if (Array.isArray(prodRes?.products)) setProducts(prodRes.products);
@@ -479,6 +492,9 @@ export function AdminDashboardClient({ initialSettings }) {
         setReferralData(refRes);
         setRefOrderTaka(String(Number(refRes.rule.order_amount) || 100));
         setRefCommTaka(String(Number(refRes.rule.commission) || 0));
+      }
+      if (ghCfgRes?.config) {
+        setGithubImageConfig(ghCfgRes.config);
       }
       if (profRes?.admin) {
         setProfileName(profRes.admin.name || '');
@@ -563,6 +579,7 @@ export function AdminDashboardClient({ initialSettings }) {
       },
     });
     setHeroSlides([]);
+    setGithubImageConfig(null);
     setEditingSlideId(null);
     setSlideImageUrl('');
     setSlideProductId('');
@@ -799,7 +816,7 @@ export function AdminDashboardClient({ initialSettings }) {
   async function handleSaveSlide(e) {
     e.preventDefault();
     if (!slideImageUrl.trim()) {
-      showToast('error', 'স্লাইডারের ছবির লিংক দিন।');
+      showToast('error', 'অনুগ্রহ করে স্লাইডারের ছবি আপলোড করুন।');
       return;
     }
     if (!slideProductId) {
@@ -1834,19 +1851,18 @@ export function AdminDashboardClient({ initialSettings }) {
                       />
                     </div>
 
-                    <div className="field-group">
-                      <label htmlFor="cat_logo_url" className="field-label">
-                        ছবির লিংক (Image URL) <span className="field-optional">(ঐচ্ছিক)</span>
-                      </label>
-                      <input
-                        id="cat_logo_url"
-                        type="text"
-                        className="field-input"
-                        value={catLogoUrl}
-                        onChange={(e) => setCatLogoUrl(e.target.value)}
-                        placeholder="https://example.com/category.jpg"
-                      />
-                    </div>
+                    <AdminImageUploadField
+                      id="cat_logo_url"
+                      label="ক্যাটাগরি ছবি"
+                      target="category"
+                      hint={catSlug || catName}
+                      value={catLogoUrl}
+                      onChange={setCatLogoUrl}
+                      token={token}
+                      previewVariant="square"
+                      onUnauthorized={handleUnauthorized}
+                      onOpenGitHubConfig={() => setActiveTab('github_image_config')}
+                    />
 
                     <button type="submit" className="btn btn-primary" disabled={catSaving}>
                       {catSaving
@@ -1997,19 +2013,18 @@ export function AdminDashboardClient({ initialSettings }) {
                       </span>
                     </div>
 
-                    <div className="field-group">
-                      <label htmlFor="sub_logo_url" className="field-label">
-                        ছবির লিংক (Image URL) <span className="field-optional">(ঐচ্ছিক)</span>
-                      </label>
-                      <input
-                        id="sub_logo_url"
-                        type="text"
-                        className="field-input"
-                        value={subLogoUrl}
-                        onChange={(e) => setSubLogoUrl(e.target.value)}
-                        placeholder="https://example.com/subcategory.jpg"
-                      />
-                    </div>
+                    <AdminImageUploadField
+                      id="sub_logo_url"
+                      label="সাব-ক্যাটাগরি ছবি"
+                      target="subcategory"
+                      hint={subSlug || subName}
+                      value={subLogoUrl}
+                      onChange={setSubLogoUrl}
+                      token={token}
+                      previewVariant="square"
+                      onUnauthorized={handleUnauthorized}
+                      onOpenGitHubConfig={() => setActiveTab('github_image_config')}
+                    />
 
                     <button type="submit" className="btn btn-primary" disabled={subSaving}>
                       {subSaving
@@ -2277,6 +2292,7 @@ export function AdminDashboardClient({ initialSettings }) {
             <HeroSlidesTabView
               slides={heroSlides}
               products={products}
+              token={token}
               editingSlideId={editingSlideId}
               imageUrl={slideImageUrl}
               productId={slideProductId}
@@ -2291,6 +2307,8 @@ export function AdminDashboardClient({ initialSettings }) {
               onEdit={startEditSlide}
               onConfirmDelete={setConfirmDeleteSlideId}
               onDelete={handleDeleteSlide}
+              onUnauthorized={handleUnauthorized}
+              onOpenGitHubConfig={() => setActiveTab('github_image_config')}
             />
           )}
 
@@ -2397,89 +2415,48 @@ export function AdminDashboardClient({ initialSettings }) {
               <div className="settings-group">
                 <h3 className="settings-group-title">ব্র্যান্ডিং, লোগো ও সোশ্যাল প্রিভিউ</h3>
                 <div className="form-row-2">
-                  <div className="field-group">
-                    <label htmlFor="set_logo_url" className="field-label">
-                      লোগো URL (ঐচ্ছিক)
-                    </label>
-                    <input
-                      id="set_logo_url"
-                      type="text"
-                      className="field-input"
-                      value={settingsForm.logo_url || ''}
-                      onChange={(e) => updateSettingField('logo_url', e.target.value)}
-                      placeholder="https://example.com/logo.png"
-                    />
-                    <span className="field-optional" style={{ fontSize: '12px' }}>
-                      হেডার, ফুটার, অ্যাডমিন সাইডবার ও চালানে এই লোগো প্রদর্শিত হবে।
-                    </span>
-                    {settingsForm.logo_url && isSafeImageUrl(settingsForm.logo_url) && (
-                      <div className="brand-media-preview">
-                        <img
-                          src={settingsForm.logo_url.trim()}
-                          alt="লোগো প্রিভিউ"
-                          className="brand-media-preview-logo"
-                          referrerPolicy="no-referrer"
-                        />
-                        <span>লোগো প্রিভিউ</span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="field-group">
-                    <label htmlFor="set_favicon_url" className="field-label">
-                      ফ্যাভিকন URL (ঐচ্ছিক)
-                    </label>
-                    <input
-                      id="set_favicon_url"
-                      type="text"
-                      className="field-input"
-                      value={settingsForm.favicon_url || ''}
-                      onChange={(e) => updateSettingField('favicon_url', e.target.value)}
-                      placeholder="https://example.com/favicon.png"
-                    />
-                    <span className="field-optional" style={{ fontSize: '12px' }}>
-                      ব্রাউজার ট্যাবের আইকন হিসেবে ব্যবহৃত হবে (বর্গাকার ছবি উত্তম)।
-                    </span>
-                    {settingsForm.favicon_url && isSafeImageUrl(settingsForm.favicon_url) && (
-                      <div className="brand-media-preview">
-                        <img
-                          src={settingsForm.favicon_url.trim()}
-                          alt="ফ্যাভিকন প্রিভিউ"
-                          className="brand-media-preview-favicon"
-                          referrerPolicy="no-referrer"
-                        />
-                        <span>ফ্যাভিকন প্রিভিউ</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="field-group">
-                  <label htmlFor="set_social_preview_url" className="field-label">
-                    সোশ্যাল প্রিভিউ ব্যানার URL (OG Image, ঐচ্ছিক)
-                  </label>
-                  <input
-                    id="set_social_preview_url"
-                    type="text"
-                    className="field-input"
-                    value={settingsForm.social_preview_url || ''}
-                    onChange={(e) => updateSettingField('social_preview_url', e.target.value)}
-                    placeholder="https://example.com/banner.jpg"
+                  <AdminImageUploadField
+                    id="set_logo_url"
+                    label="ওয়েবসাইট লোগো"
+                    target="logo"
+                    hint={settingsForm.site_name || 'site-logo'}
+                    value={settingsForm.logo_url || ''}
+                    onChange={(nextUrl) => updateSettingField('logo_url', nextUrl)}
+                    token={token}
+                    previewVariant="logo"
+                    helperText="হেডার, ফুটার, অ্যাডমিন সাইডবার ও চালানে এই লোগো প্রদর্শিত হবে। ছবি আপলোডের পর উপরে সেটিংস সংরক্ষণ করুন।"
+                    onUnauthorized={handleUnauthorized}
+                    onOpenGitHubConfig={() => setActiveTab('github_image_config')}
                   />
-                  <span className="field-optional" style={{ fontSize: '12px' }}>
-                    ফেসবুক, হোয়াটসঅ্যাপ বা মেসেঞ্জারে ওয়েবসাইটের লিংক শেয়ার করলে এই ব্যানার প্রিভিউ হিসেবে দেখাবে (১২০০×৬৩০ রেকমেন্ডেড)।
-                  </span>
-                  {settingsForm.social_preview_url &&
-                    isSafeImageUrl(settingsForm.social_preview_url) && (
-                      <div className="social-banner-preview">
-                        <img
-                          src={settingsForm.social_preview_url.trim()}
-                          alt="সোশ্যাল প্রিভিউ ব্যানার"
-                          referrerPolicy="no-referrer"
-                        />
-                      </div>
-                    )}
+
+                  <AdminImageUploadField
+                    id="set_favicon_url"
+                    label="ফ্যাভিকন আইকন"
+                    target="favicon"
+                    hint="site-favicon"
+                    value={settingsForm.favicon_url || ''}
+                    onChange={(nextUrl) => updateSettingField('favicon_url', nextUrl)}
+                    token={token}
+                    previewVariant="favicon"
+                    helperText="ব্রাউজার ট্যাবের আইকন হিসেবে ব্যবহৃত হবে (বর্গাকার ছবি উত্তম)।"
+                    onUnauthorized={handleUnauthorized}
+                    onOpenGitHubConfig={() => setActiveTab('github_image_config')}
+                  />
                 </div>
+
+                <AdminImageUploadField
+                  id="set_social_preview_url"
+                  label="সোশ্যাল প্রিভিউ ব্যানার (OG Image)"
+                  target="social_banner"
+                  hint="social-banner"
+                  value={settingsForm.social_preview_url || ''}
+                  onChange={(nextUrl) => updateSettingField('social_preview_url', nextUrl)}
+                  token={token}
+                  previewVariant="banner"
+                  helperText="ফেসবুক, হোয়াটসঅ্যাপ বা মেসেঞ্জারে ওয়েবসাইটের লিংক শেয়ার করলে এই ব্যানার প্রিভিউ হিসেবে দেখাবে (১২০০×৬৩০ রেকমেন্ডেড)।"
+                  onUnauthorized={handleUnauthorized}
+                  onOpenGitHubConfig={() => setActiveTab('github_image_config')}
+                />
               </div>
 
               <div className="settings-group">
@@ -2730,6 +2707,7 @@ export function AdminDashboardClient({ initialSettings }) {
               token={token}
               showToast={showToast}
               onUnauthorized={handleUnauthorized}
+              onOpenGitHubConfig={() => setActiveTab('github_image_config')}
             />
           )}
 
@@ -2741,6 +2719,18 @@ export function AdminDashboardClient({ initialSettings }) {
               showToast={showToast}
               onUnauthorized={handleUnauthorized}
               onSaved={(nextSettings) => setSettingsForm(nextSettings)}
+            />
+          )}
+
+          {/* ================= GITHUB IMAGE CONFIG TAB ================= */}
+          {activeTab === 'github_image_config' && (
+            <AdminGitHubImageConfigTab
+              key={githubImageConfig?.updated_at || 'gh-init'}
+              token={token}
+              initialConfig={githubImageConfig}
+              onConfigUpdated={setGithubImageConfig}
+              showToast={showToast}
+              onUnauthorized={handleUnauthorized}
             />
           )}
 
@@ -2894,6 +2884,11 @@ export function AdminDashboardClient({ initialSettings }) {
               setEditingProduct(null);
               handleUnauthorized(msg);
             }}
+            onOpenGitHubConfig={() => {
+              setProductModalOpen(false);
+              setEditingProduct(null);
+              setActiveTab('github_image_config');
+            }}
           />
         )}
       </AnimatePresence>
@@ -2934,6 +2929,7 @@ export function AdminDashboardClient({ initialSettings }) {
 function HeroSlidesTabView({
   slides,
   products,
+  token,
   editingSlideId,
   imageUrl,
   productId,
@@ -2948,6 +2944,8 @@ function HeroSlidesTabView({
   onEdit,
   onConfirmDelete,
   onDelete,
+  onUnauthorized,
+  onOpenGitHubConfig,
 }) {
   const previewSrc = imageUrl.trim();
   const safePreview = Boolean(previewSrc) && isSafeImageUrl(previewSrc);
@@ -2968,20 +2966,21 @@ function HeroSlidesTabView({
         </div>
 
         <form onSubmit={onSave} className="form-grid" style={{ padding: '20px' }}>
-          <div className="field-group">
-            <label htmlFor="slide_image_url" className="field-label">
-              ছবির লিংক (URL) *
-            </label>
-            <input
-              id="slide_image_url"
-              type="text"
-              className="field-input"
-              value={imageUrl}
-              onChange={(e) => onChangeImageUrl(e.target.value)}
-              placeholder="https://example.com/banner.jpg"
-              required
-            />
-          </div>
+          <AdminImageUploadField
+            id="slide_image_url"
+            label="স্লাইডার ব্যানার ছবি"
+            required
+            target="slider"
+            hint={selectedProduct?.slug || selectedProduct?.name || 'hero-slide'}
+            value={imageUrl}
+            onChange={onChangeImageUrl}
+            token={token}
+            previewVariant="wide"
+            allowClear={!editingSlideId}
+            helperText="আড়াআড়ি (১৬:৯ বা ১৯২০×৯০০) ছবি আপলোড করলে ব্যানারে সুন্দর দেখাবে।"
+            onUnauthorized={onUnauthorized}
+            onOpenGitHubConfig={onOpenGitHubConfig}
+          />
 
           <div className="form-row-2">
             <div className="field-group">
