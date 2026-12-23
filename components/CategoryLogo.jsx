@@ -2,6 +2,7 @@
 
 import { isSafeImageUrl } from '@/lib/commerce';
 import { useState } from 'react';
+import { ShimmerImage } from './ShimmerImage';
 import {
   Award,
   BookOpen,
@@ -72,7 +73,8 @@ export function CategoryLogo({
   return (
     <span className={`${sizeClass} ${active ? 'is-active' : ''}`} aria-hidden="true">
       {showImg ? (
-        <img
+        <ShimmerImage
+          variant="overlay"
           src={src}
           alt={name}
           referrerPolicy="no-referrer"

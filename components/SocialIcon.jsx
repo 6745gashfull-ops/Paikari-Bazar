@@ -16,6 +16,7 @@ import {
   Youtube,
 } from 'lucide-react';
 import { isSafeImageUrl } from '@/lib/commerce';
+import { ShimmerImage } from './ShimmerImage';
 
 export function SocialIcon({ platform, iconUrl = '', size = 18 }) {
   const [failedUrl, setFailedUrl] = useState('');
@@ -26,7 +27,7 @@ export function SocialIcon({ platform, iconUrl = '', size = 18 }) {
 
   if (safeIconUrl && failedUrl !== safeIconUrl) {
     return (
-      <img
+      <ShimmerImage
         src={safeIconUrl}
         alt=""
         aria-hidden="true"

@@ -1,13 +1,10 @@
 import { notFound } from 'next/navigation';
-import { StoreHeader } from '@/components/StoreHeader';
-import { StoreFooter } from '@/components/StoreFooter';
 import { CategoryPageClient } from '@/components/CategoryPageClient';
 import {
   getCategoryBySlug,
   getSiteSettings,
   listCategoriesWithSubcategories,
   listProducts,
-  listSocialLinks,
   sanitizePublicProduct,
 } from '@/lib/repository';
 import { resolveSiteOrigin, serializeJsonLd, toAbsoluteSeoUrl } from '@/lib/seo';
@@ -75,12 +72,11 @@ export async function generateMetadata({ params, searchParams }) {
 
 export default async function CategoryPage({ params, searchParams }) {
   const [{ slug }, resolvedSearch] = await Promise.all([params, searchParams]);
-  const [origin, settings, category, allCategories, socialLinks] = await Promise.all([
+  const [origin, settings, category, allCategories] = await Promise.all([
     resolveSiteOrigin(),
     getSiteSettings(),
     getCategoryBySlug(slug),
     listCategoriesWithSubcategories(),
-    listSocialLinks({ activeOnly: true }),
   ]);
 
   if (!category) {
@@ -133,7 +129,6 @@ export default async function CategoryPage({ params, searchParams }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
-      <StoreHeader settings={settings} />
       <CategoryPageClient
         category={category}
         initialProducts={products}
@@ -141,7 +136,6 @@ export default async function CategoryPage({ params, searchParams }) {
         settings={settings}
         initialSubId={initialSubId}
       />
-      <StoreFooter settings={settings} socialLinks={socialLinks} />
     </>
   );
 }

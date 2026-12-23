@@ -1,6 +1,4 @@
 import { notFound } from 'next/navigation';
-import { StoreHeader } from '@/components/StoreHeader';
-import { StoreFooter } from '@/components/StoreFooter';
 import { ProductDetailClient } from '@/components/ProductDetailClient';
 import {
   getProductById,
@@ -167,7 +165,6 @@ export default async function ProductDetailPage({ params }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
-      <StoreHeader settings={settings} />
       <ProductDetailClient
         product={sanitizePublicProduct(product)}
         relatedProducts={relatedProducts.map(sanitizePublicProduct)}
@@ -176,7 +173,6 @@ export default async function ProductDetailPage({ params }) {
         initialReviews={reviewData.reviews}
         initialReviewSummary={reviewData.summary}
       />
-      <StoreFooter settings={settings} socialLinks={socialLinks} />
     </>
   );
 }

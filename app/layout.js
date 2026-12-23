@@ -6,7 +6,10 @@ import '@fontsource/noto-serif-bengali/800.css';
 import './globals.css';
 import { CartProvider } from '@/components/CartContext';
 import { AppMotionProvider } from '@/components/MotionPrimitives';
-import { getSiteSettings } from '@/lib/repository';
+import { StoreShell } from '@/components/StoreShell';
+import { StoreHeader } from '@/components/StoreHeader';
+import { StoreFooter } from '@/components/StoreFooter';
+import { getSiteSettings, listSocialLinks } from '@/lib/repository';
 import { resolveSiteOrigin, toAbsoluteSeoUrl } from '@/lib/seo';
 
 export async function generateMetadata() {
@@ -83,12 +86,24 @@ export async function generateMetadata() {
   }
 }
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const [settings, socialLinks] = await Promise.all([
+    getSiteSettings().catch(() => ({ site_name: 'পাইকারি বাজার' })),
+    listSocialLinks({ activeOnly: true }).catch(() => []),
+  ]);
+
   return (
     <html lang="bn">
       <body suppressHydrationWarning>
         <AppMotionProvider>
-          <CartProvider>{children}</CartProvider>
+          <CartProvider>
+            <StoreShell
+              header={<StoreHeader settings={settings} />}
+              footer={<StoreFooter settings={settings} socialLinks={socialLinks} />}
+            >
+              {children}
+            </StoreShell>
+          </CartProvider>
         </AppMotionProvider>
       </body>
     </html>

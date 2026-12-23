@@ -1,9 +1,7 @@
 import Link from 'next/link';
 import { ArrowLeft, Compass, Home, Search } from 'lucide-react';
-import { StoreHeader } from '@/components/StoreHeader';
-import { StoreFooter } from '@/components/StoreFooter';
 import { PageTitleSync } from '@/components/PageTitleSync';
-import { getSiteSettings, listSocialLinks } from '@/lib/repository';
+import { getSiteSettings } from '@/lib/repository';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,10 +11,7 @@ export const metadata = {
 };
 
 export default async function NotFoundPage() {
-  const [settings, socialLinks] = await Promise.all([
-    getSiteSettings().catch(() => ({ site_name: 'পাইকারি বাজার' })),
-    listSocialLinks({ activeOnly: true }).catch(() => []),
-  ]);
+  const settings = await getSiteSettings().catch(() => ({ site_name: 'পাইকারি বাজার' }));
 
   const siteName = settings?.site_name || 'পাইকারি বাজার';
   const title404 = `৪০৪ - পেজটি পাওয়া যায়নি — ${siteName}`;
@@ -24,7 +19,6 @@ export default async function NotFoundPage() {
   return (
     <>
       <PageTitleSync title={title404} />
-      <StoreHeader settings={settings} />
       <main className="not-found-section">
         <div className="container">
           <section className="not-found-card" aria-labelledby="not-found-heading">
@@ -58,7 +52,6 @@ export default async function NotFoundPage() {
           </section>
         </div>
       </main>
-      <StoreFooter settings={settings} socialLinks={socialLinks} />
     </>
   );
 }

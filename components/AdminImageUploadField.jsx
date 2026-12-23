@@ -11,6 +11,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { buildAdminHeaders } from '@/lib/adminClient';
+import { ShimmerImage } from './ShimmerImage';
 import { optimizeImageFileClientSide } from '@/lib/clientImageOptimizer';
 import { isSafeImageUrl, toBanglaDigits } from '@/lib/commerce';
 import { resolveGitHubImageTarget } from '@/lib/githubImageCore';
@@ -239,7 +240,8 @@ export function AdminImageUploadField({
           onDrop={handleDrop}
         >
           <div className={`img-upload-thumb is-${previewVariant}`}>
-            <img
+            <ShimmerImage
+              variant="overlay"
               src={trimmedUrl}
               alt={`${label} প্রিভিউ`}
               referrerPolicy="no-referrer"

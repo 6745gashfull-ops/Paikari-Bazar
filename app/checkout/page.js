@@ -1,7 +1,5 @@
-import { StoreHeader } from '@/components/StoreHeader';
-import { StoreFooter } from '@/components/StoreFooter';
 import { CheckoutClient } from '@/components/CheckoutClient';
-import { getSiteSettings, listSocialLinks } from '@/lib/repository';
+import { getSiteSettings } from '@/lib/repository';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,15 +13,6 @@ export async function generateMetadata() {
 }
 
 export default async function CheckoutPage() {
-  const [settings, socialLinks] = await Promise.all([
-    getSiteSettings(),
-    listSocialLinks({ activeOnly: true }),
-  ]);
-  return (
-    <>
-      <StoreHeader settings={settings} />
-      <CheckoutClient settings={settings} />
-      <StoreFooter settings={settings} socialLinks={socialLinks} />
-    </>
-  );
+  const settings = await getSiteSettings();
+  return <CheckoutClient settings={settings} />;
 }

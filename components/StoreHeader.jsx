@@ -10,6 +10,7 @@ import { CartDrawer } from './CartDrawer';
 import { HeaderSearchBar } from './HeaderSearchBar';
 import { FlashSaleBanner } from './FlashSaleBanner';
 import { EASE_EDITORIAL, SPRING_SNAPPY } from './MotionPrimitives';
+import { useImageLoaded } from './ShimmerImage';
 import { isSafeImageUrl, toBanglaDigits } from '@/lib/commerce';
 
 export function StoreHeader({ settings }) {
@@ -40,6 +41,12 @@ export function StoreHeader({ settings }) {
   const siteName = settings?.site_name || 'পাইকারি বাজার';
   const logoUrl =
     settings?.logo_url && isSafeImageUrl(settings.logo_url) ? settings.logo_url.trim() : '';
+  const {
+    imgRef: logoImgRef,
+    isLoaded: logoLoaded,
+    markLoaded: markLogoLoaded,
+    markFailed: markLogoFailed,
+  } = useImageLoaded(logoUrl);
   const announcement = settings?.header_announcement || '';
   const showAnnouncement = settings?.show_announcement !== false && Boolean(announcement);
   const homeLabel = settings?.nav_home_label || 'হোম';
@@ -74,24 +81,22 @@ export function StoreHeader({ settings }) {
     <>
       <FlashSaleBanner settings={settings} />
       {showAnnouncement && (
-        <motion.div
-          className="announcement-bar"
-          initial={{ opacity: 0, y: -6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.36, ease: EASE_EDITORIAL }}
-        >
+        <div className="announcement-bar">
           <p className="announcement-text">{announcement}</p>
-        </motion.div>
+        </div>
       )}
       <header className="site-header">
         <div className="container site-header-inner">
           <Link href="/" className={`brand-wordmark ${logoUrl ? 'has-custom-logo' : ''}`}>
             {logoUrl ? (
               <motion.img
+                ref={logoImgRef}
                 src={logoUrl}
                 alt={siteName}
-                className="brand-logo-full"
+                className={`brand-logo-full pb-shimmer-inline ${logoLoaded ? 'is-loaded' : ''}`}
                 referrerPolicy="no-referrer"
+                onLoad={markLogoLoaded}
+                onError={markLogoFailed}
                 whileHover={{ scale: 1.03 }}
                 transition={SPRING_SNAPPY}
               />

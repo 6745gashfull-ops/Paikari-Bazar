@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { Printer, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import { EASE_EDITORIAL } from './MotionPrimitives';
+import { ShimmerImage } from './ShimmerImage';
 import {
   ORDER_STATUS_LABELS,
   formatCurrency,
@@ -92,7 +93,7 @@ export function AdminInvoiceModal({ order, settings, currencySymbol = '৳', onC
             <div>
               <div className="invoice-brand-row">
                 {logoUrl ? (
-                  <img
+                  <ShimmerImage
                     src={logoUrl}
                     alt={siteName}
                     className="invoice-logo-full"

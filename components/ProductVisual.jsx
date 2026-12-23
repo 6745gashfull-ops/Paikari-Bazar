@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
+import { ShimmerNextImage } from './ShimmerImage';
 import { isSafeImageUrl } from '@/lib/commerce';
 
 export function ProductVisual({
@@ -17,7 +17,7 @@ export function ProductVisual({
 
   if (showPhoto) {
     return (
-      <Image
+      <ShimmerNextImage
         src={src}
         alt={product?.name || 'পণ্যের ছবি'}
         fill

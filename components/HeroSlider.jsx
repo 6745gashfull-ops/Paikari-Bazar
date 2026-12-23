@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { motion } from 'motion/react';
 import { EASE_EDITORIAL, SPRING_SNAPPY } from './MotionPrimitives';
+import { ShimmerImage } from './ShimmerImage';
 import { isSafeImageUrl, toBanglaDigits } from '@/lib/commerce';
 
 const FALLBACK_SLIDES = [
@@ -141,15 +142,14 @@ export function HeroSlider({ slides = [] }) {
             <div key={slide.id ?? idx} className="hero-slide">
               <div className="hero-slide-img-wrap">
                 {slideSrc ? (
-                  <>
-                    <img
-                      src={slideSrc}
-                      alt={productTitle || `পাইকারি বাজার ব্যানার ${toBanglaDigits(idx + 1)}`}
-                      className="hero-slide-img"
-                      draggable={false}
-                      referrerPolicy="no-referrer"
-                    />
-                  </>
+                  <ShimmerImage
+                    variant="overlay"
+                    src={slideSrc}
+                    alt={productTitle || `পাইকারি বাজার ব্যানার ${toBanglaDigits(idx + 1)}`}
+                    className="hero-slide-img"
+                    draggable={false}
+                    referrerPolicy="no-referrer"
+                  />
                 ) : (
                   <div
                     className="hero-slide-img"

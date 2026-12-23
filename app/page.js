@@ -1,5 +1,3 @@
-import { StoreHeader } from '@/components/StoreHeader';
-import { StoreFooter } from '@/components/StoreFooter';
 import { StorefrontClient } from '@/components/StorefrontClient';
 import {
   getSiteSettings,
@@ -113,7 +111,6 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
-      <StoreHeader settings={settings} />
       <StorefrontClient
         initialProducts={products}
         categories={categories}
@@ -121,7 +118,6 @@ export default async function HomePage() {
         heroSlides={heroSlides}
         featuredReviews={featuredReviews}
       />
-      <StoreFooter settings={settings} socialLinks={socialLinks} />
     </>
   );
 }

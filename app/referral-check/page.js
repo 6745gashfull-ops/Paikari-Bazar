@@ -1,7 +1,5 @@
-import { StoreHeader } from '@/components/StoreHeader';
-import { StoreFooter } from '@/components/StoreFooter';
 import { ReferralCheckClient } from '@/components/ReferralCheckClient';
-import { getSiteSettings, listSocialLinks } from '@/lib/repository';
+import { getSiteSettings } from '@/lib/repository';
 import { resolveSiteOrigin, toAbsoluteSeoUrl } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
@@ -29,15 +27,6 @@ export async function generateMetadata() {
 }
 
 export default async function ReferralCheckPage() {
-  const [settings, socialLinks] = await Promise.all([
-    getSiteSettings(),
-    listSocialLinks({ activeOnly: true }),
-  ]);
-  return (
-    <>
-      <StoreHeader settings={settings} />
-      <ReferralCheckClient settings={settings} />
-      <StoreFooter settings={settings} socialLinks={socialLinks} />
-    </>
-  );
+  const settings = await getSiteSettings();
+  return <ReferralCheckClient settings={settings} />;
 }

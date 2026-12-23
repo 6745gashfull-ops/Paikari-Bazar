@@ -6,6 +6,7 @@ import { ChevronRight, Grid } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ProductVisual } from './ProductVisual';
 import { CategoryLogo } from './CategoryLogo';
+import { ShimmerImage } from './ShimmerImage';
 import { ProductCartControl } from './ProductCartControl';
 import { ProductQuickViewModal } from './ProductQuickViewModal';
 import { HorizontalScroller } from './HorizontalScroller';
@@ -163,16 +164,15 @@ export function CategoryPageClient({
             >
               <div className="category-square-media">
                 {categoryCoverImage ? (
-                  <>
-                    <img
-                      src={categoryCoverImage}
-                      alt={`সকল ${category.name}`}
-                      className="category-square-img"
-                      loading="lazy"
-                      draggable={false}
-                      referrerPolicy="no-referrer"
-                    />
-                  </>
+                  <ShimmerImage
+                    variant="overlay"
+                    src={categoryCoverImage}
+                    alt={`সকল ${category.name}`}
+                    className="category-square-img"
+                    loading="lazy"
+                    draggable={false}
+                    referrerPolicy="no-referrer"
+                  />
                 ) : (
                   <div className="category-square-fallback">
                     <Grid size={20} aria-hidden="true" />
@@ -208,16 +208,15 @@ export function CategoryPageClient({
                 >
                   <div className="category-square-media">
                     {subImg ? (
-                      <>
-                        <img
-                          src={subImg}
-                          alt={sub.name}
-                          className="category-square-img"
-                          loading="lazy"
-                          draggable={false}
-                          referrerPolicy="no-referrer"
-                        />
-                      </>
+                      <ShimmerImage
+                        variant="overlay"
+                        src={subImg}
+                        alt={sub.name}
+                        className="category-square-img"
+                        loading="lazy"
+                        draggable={false}
+                        referrerPolicy="no-referrer"
+                      />
                     ) : (
                       <div className="category-square-fallback">
                         <CategoryLogo
@@ -362,16 +361,15 @@ export function CategoryPageClient({
                         >
                           <div className="category-square-media">
                             {otherImg ? (
-                              <>
-                                <img
-                                  src={otherImg}
-                                  alt={cat.name}
-                                  className="category-square-img"
-                                  loading="lazy"
-                                  draggable={false}
-                                  referrerPolicy="no-referrer"
-                                />
-                              </>
+                              <ShimmerImage
+                                variant="overlay"
+                                src={otherImg}
+                                alt={cat.name}
+                                className="category-square-img"
+                                loading="lazy"
+                                draggable={false}
+                                referrerPolicy="no-referrer"
+                              />
                             ) : (
                               <div className="category-square-fallback">
                                 <CategoryLogo

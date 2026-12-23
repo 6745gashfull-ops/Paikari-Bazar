@@ -48,6 +48,7 @@ import { AdminGitHubImageConfigTab } from './AdminGitHubImageConfigTab';
 import { ProductVisual } from './ProductVisual';
 import { CategoryLogo } from './CategoryLogo';
 import { BrandLoader } from './BrandLoader';
+import { ShimmerImage } from './ShimmerImage';
 import {
   ORDER_STATUSES,
   ORDER_STATUS_LABELS,
@@ -1217,7 +1218,7 @@ export function AdminDashboardClient({ initialSettings }) {
               style={{ marginBottom: '12px' }}
             >
               {settingsForm.logo_url && isSafeImageUrl(settingsForm.logo_url) ? (
-                <img
+                <ShimmerImage
                   src={settingsForm.logo_url.trim()}
                   alt={siteName}
                   className="admin-auth-logo-full"
@@ -1384,7 +1385,7 @@ export function AdminDashboardClient({ initialSettings }) {
         >
           {settingsForm.logo_url && isSafeImageUrl(settingsForm.logo_url) ? (
             <span className="admin-sidebar-logo-plate">
-              <img
+              <ShimmerImage
                 src={settingsForm.logo_url.trim()}
                 alt={siteName}
                 className="admin-sidebar-logo-full"
@@ -3085,7 +3086,8 @@ function HeroSlidesTabView({
                 ব্যানার প্রিভিউ
               </span>
               <div className="admin-slide-preview">
-                <img
+                <ShimmerImage
+                  variant="overlay"
                   src={previewSrc}
                   alt={selectedProduct?.name || 'স্লাইড প্রিভিউ'}
                   className="admin-slide-preview-img"
@@ -3137,7 +3139,8 @@ function HeroSlidesTabView({
             {slides.map((slide, idx) => (
               <div key={slide.id} className="admin-slide-item">
                 <div className="admin-slide-item-thumb">
-                  <img
+                  <ShimmerImage
+                    variant="overlay"
                     src={slide.image_url}
                     alt={slide.product_name || `স্লাইড ${toBanglaDigits(idx + 1)}`}
                     className="admin-slide-preview-img"

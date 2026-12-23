@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Store } from 'lucide-react';
 import { WhatsAppFloat } from './WhatsAppFloat';
+import { ShimmerImage } from './ShimmerImage';
 import { listSocialLinks } from '@/lib/repository';
 import { isSafeImageUrl } from '@/lib/commerce';
 
@@ -30,7 +31,7 @@ export async function StoreFooter({ settings, socialLinks }) {
               <Link href="/" className={`footer-brand-row ${logoUrl ? 'has-custom-logo' : ''}`}>
                 {logoUrl ? (
                   <span className="footer-logo-plate">
-                    <img
+                    <ShimmerImage
                       src={logoUrl}
                       alt={siteName}
                       className="footer-logo-full"

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { motion } from 'motion/react';
 import { ProductVisual } from './ProductVisual';
 import { CategoryLogo } from './CategoryLogo';
+import { ShimmerImage } from './ShimmerImage';
 import { HeroSlider } from './HeroSlider';
 import { ProductCartControl } from './ProductCartControl';
 import { ProductQuickViewModal } from './ProductQuickViewModal';
@@ -91,16 +92,15 @@ export function StorefrontClient({
                   >
                     <div className="category-square-media">
                       {cardImg ? (
-                        <>
-                          <img
-                            src={cardImg}
-                            alt={cat.name}
-                            className="category-square-img"
-                            loading="lazy"
-                            draggable={false}
-                            referrerPolicy="no-referrer"
-                          />
-                        </>
+                        <ShimmerImage
+                          variant="overlay"
+                          src={cardImg}
+                          alt={cat.name}
+                          className="category-square-img"
+                          loading="lazy"
+                          draggable={false}
+                          referrerPolicy="no-referrer"
+                        />
                       ) : (
                         <div className="category-square-fallback">
                           <CategoryLogo

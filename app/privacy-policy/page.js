@@ -1,9 +1,7 @@
 import Link from 'next/link';
 import { ChevronRight, ShieldCheck } from 'lucide-react';
-import { StoreHeader } from '@/components/StoreHeader';
-import { StoreFooter } from '@/components/StoreFooter';
 import { PrivacyPolicyContent } from '@/components/PrivacyPolicyContent';
-import { getSiteSettings, listSocialLinks } from '@/lib/repository';
+import { getSiteSettings } from '@/lib/repository';
 import { resolveSiteOrigin, toAbsoluteSeoUrl } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
@@ -37,14 +35,10 @@ export async function generateMetadata() {
 }
 
 export default async function PrivacyPolicyPage() {
-  const [settings, socialLinks] = await Promise.all([
-    getSiteSettings(),
-    listSocialLinks({ activeOnly: true }),
-  ]);
+  const settings = await getSiteSettings();
 
   return (
     <>
-      <StoreHeader settings={settings} />
       <main className="policy-page-section">
         <div className="container">
           <nav className="breadcrumb" aria-label="ব্রেডক্রাম্ব">
@@ -70,7 +64,6 @@ export default async function PrivacyPolicyPage() {
           </div>
         </div>
       </main>
-      <StoreFooter settings={settings} socialLinks={socialLinks} />
     </>
   );
 }
