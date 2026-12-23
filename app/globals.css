@@ -8708,7 +8708,59 @@ img.pb-shimmer-inline.is-loaded {
   .pb-shimmer-img {
     opacity: 1 !important;
   }
+  .nav-progress-track {
+    display: none !important;
+  }
 }
+
+/* ==========================================================================
+   Subtle Top Navigation Progress Bar (Soft-404 Safe)
+   ========================================================================== */
+.nav-progress-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3.5px;
+  z-index: 9999;
+  pointer-events: none;
+  background: rgba(38, 16, 47, 0.14);
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.nav-progress-track.is-visible {
+  opacity: 1;
+}
+
+.nav-progress-fill {
+  position: relative;
+  height: 100%;
+  background: linear-gradient(90deg, #ff5ca8 0%, #ffd4eb 55%, #ffffff 100%);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.9), 0 0 6px rgba(255, 92, 168, 0.85);
+  border-radius: 0 999px 999px 0;
+  transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: width;
+}
+
+.nav-progress-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 64px;
+  height: 100%;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.95) 100%);
+  border-radius: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-progress-track,
+  .nav-progress-fill {
+    transition: none;
+  }
+}
+
 
 
 

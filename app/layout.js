@@ -6,6 +6,7 @@ import '@fontsource/noto-serif-bengali/800.css';
 import './globals.css';
 import { CartProvider } from '@/components/CartContext';
 import { AppMotionProvider } from '@/components/MotionPrimitives';
+import { NavigationProgressBar } from '@/components/NavigationProgressBar';
 import { StoreShell } from '@/components/StoreShell';
 import { StoreHeader } from '@/components/StoreHeader';
 import { StoreFooter } from '@/components/StoreFooter';
@@ -95,6 +96,7 @@ export default async function RootLayout({ children }) {
   return (
     <html lang="bn">
       <body suppressHydrationWarning>
+        <NavigationProgressBar />
         <AppMotionProvider>
           <CartProvider>
             <StoreShell
