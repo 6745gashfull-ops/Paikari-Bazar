@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { isSystemAllCategory } from '@/lib/commerce';
 import { listCategoriesWithSubcategories, listProducts } from '@/lib/repository';
 import { resolveSiteOrigin, toAbsoluteSeoUrl } from '@/lib/seo';
 
@@ -20,6 +21,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 1,
     },
     {
+      url: `${origin}/products`,
+      lastModified: now,
+      changeFrequency: 'daily',
+      priority: 0.95,
+    },
+    {
       url: `${origin}/privacy-policy`,
       lastModified: now,
       changeFrequency: 'monthly',
@@ -37,10 +44,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly',
       priority: 0.4,
     },
+    {
+      url: `${origin}/offers-guide`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.65,
+    },
   ];
 
   for (const cat of categories || []) {
-    if (!cat?.slug) continue;
+    if (!cat?.slug || isSystemAllCategory(cat)) continue;
     const encodedSlug = encodeURIComponent(String(cat.slug));
     const catLastMod = cat.created_at ? new Date(cat.created_at) : now;
     entries.push({

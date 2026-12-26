@@ -58,6 +58,7 @@ export async function StoreFooter({ settings, socialLinks }) {
                 <Link href="/#categories">সকল ক্যাটাগরি</Link>
                 <Link href="/track-order">অর্ডার ট্র্যাক করুন</Link>
                 <Link href="/referral-check">রেফারেল ব্যালেন্স চেক</Link>
+                <Link href="/offers-guide">রেফার ও কুপন গাইড</Link>
                 <Link href="/checkout">চেকআউট</Link>
                 <Link href="/privacy-policy">প্রাইভেসি ও পলিসি</Link>
               </div>

@@ -1,4 +1,5 @@
 import { StorefrontClient } from '@/components/StorefrontClient';
+import { isSystemAllCategory } from '@/lib/commerce';
 import {
   getSiteSettings,
   listCategoriesWithSubcategories,
@@ -97,7 +98,9 @@ export default async function HomePage() {
                 '@type': 'ListItem',
                 position: idx + 1,
                 name: cat.name,
-                url: `${origin}/categories/${encodeURIComponent(cat.slug)}`,
+                url: isSystemAllCategory(cat)
+                  ? `${origin}/products`
+                  : `${origin}/categories/${encodeURIComponent(cat.slug)}`,
               })),
             },
           ]

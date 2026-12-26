@@ -97,6 +97,14 @@ export function ReferralCheckClient({ settings }) {
               ক্রেতারা চেকআউট করার সময় আপনার যে মোবাইল নম্বরটি রেফারেল হিসেবে ব্যবহার করেছেন, সেটি
               দিয়ে আপনার অর্ডার সংখ্যা, প্রাপ্য কমিশন ও পরিশোধের ইতিহাস দেখুন।
             </p>
+            <p style={{ margin: '10px 0 0 0', fontSize: '13.5px' }}>
+              <Link
+                href="/offers-guide"
+                style={{ color: 'var(--accent)', fontWeight: 700, textDecoration: 'underline' }}
+              >
+                রেফার ও কুপন সিস্টেম কীভাবে কাজ করে? বিস্তারিত দেখুন →
+              </Link>
+            </p>
           </div>
 
           <AnimatePresence initial={false}>

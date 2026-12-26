@@ -15,6 +15,8 @@ import {
   filterAndSortProducts,
   formatCurrency,
   getDiscountPercent,
+  isSystemAllCategory,
+  sortCategoriesWithAllFirst,
   toBanglaDigits,
 } from '@/lib/commerce';
 
@@ -348,14 +350,18 @@ export function CategoryPageClient({
                 <h2 className="section-title">অন্যান্য ক্যাটাগরি সমূহ</h2>
               </FadeInView>
               <HorizontalScroller className="category-square-grid is-slider">
-                {allCategories
+                {sortCategoriesWithAllFirst(allCategories)
                   .filter((c) => Number(c.id) !== Number(category.id))
                   .map((cat) => {
+                    const isAllSystem = isSystemAllCategory(cat);
                     const otherImg = typeof cat.logo_url === 'string' ? cat.logo_url.trim() : '';
+                    const otherHref = isAllSystem
+                      ? '/products'
+                      : `/categories/${encodeURIComponent(cat.slug)}`;
                     return (
                       <div key={cat.id} className="category-square-card">
                         <Link
-                          href={`/categories/${encodeURIComponent(cat.slug)}`}
+                          href={otherHref}
                           style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%' }}
                           draggable={false}
                         >
@@ -373,7 +379,7 @@ export function CategoryPageClient({
                             ) : (
                               <div className="category-square-fallback">
                                 <CategoryLogo
-                                  icon={cat.logo_icon || 'Package'}
+                                  icon={cat.logo_icon || (isAllSystem ? 'Grid' : 'Package')}
                                   logoUrl=""
                                   name={cat.name}
                                   size="md"

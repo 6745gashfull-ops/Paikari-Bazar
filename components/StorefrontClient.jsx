@@ -1,12 +1,13 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'motion/react';
 import { ProductVisual } from './ProductVisual';
 import { CategoryLogo } from './CategoryLogo';
 import { ShimmerImage } from './ShimmerImage';
 import { HeroSlider } from './HeroSlider';
+import { MarqueeBanner } from './MarqueeBanner';
 import { ProductCartControl } from './ProductCartControl';
 import { ProductQuickViewModal } from './ProductQuickViewModal';
 import { TestimonialsCarousel } from './TestimonialsCarousel';
@@ -20,9 +21,12 @@ import {
   VIEWPORT_ONCE,
 } from './MotionPrimitives';
 import {
+  computeCategoryShelfLayout,
   filterAndSortProducts,
   formatCurrency,
   getDiscountPercent,
+  isSystemAllCategory,
+  sortCategoriesWithAllFirst,
   toBanglaDigits,
 } from '@/lib/commerce';
 
@@ -35,8 +39,82 @@ export function StorefrontClient({
 }) {
   const [selectedCategoryId, setSelectedCategoryId] = useState(null);
   const [quickViewProduct, setQuickViewProduct] = useState(null);
+  const categoryShelfRef = useRef(null);
+  const [shelfMetrics, setShelfMetrics] = useState({
+    measured: false,
+    width: 0,
+    isMobile: false,
+    cardWidth: 134,
+    gap: 12,
+  });
 
   const currency = settings?.currency_symbol || '৳';
+
+  const orderedCategories = useMemo(
+    () => sortCategoriesWithAllFirst(categories),
+    [categories]
+  );
+
+  const filterableCategories = useMemo(
+    () => orderedCategories.filter((cat) => !isSystemAllCategory(cat)),
+    [orderedCategories]
+  );
+
+  useEffect(() => {
+    const el = categoryShelfRef.current;
+    if (!el) return undefined;
+
+    const measure = () => {
+      const vw = window.innerWidth;
+      const isMobile = vw <= 720;
+      const width = el.clientWidth;
+      const gap = isMobile ? 9 : 12;
+      const cardWidth = isMobile
+        ? Math.max(88, (width - 18) / 3)
+        : Math.min(134, Math.max(114, vw * 0.1));
+      setShelfMetrics({ measured: true, width, isMobile, cardWidth, gap });
+    };
+
+    measure();
+    let observer = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(measure);
+      observer.observe(el);
+    }
+    window.addEventListener('resize', measure);
+    return () => {
+      if (observer) observer.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
+
+  const shelfLayout = useMemo(
+    () =>
+      computeCategoryShelfLayout({
+        totalCount: orderedCategories.length,
+        containerWidth: shelfMetrics.width,
+        cardWidth: shelfMetrics.cardWidth,
+        gap: shelfMetrics.gap,
+      }),
+    [orderedCategories.length, shelfMetrics]
+  );
+
+  const shelfClassName = shelfMetrics.measured
+    ? `category-square-grid is-smart-shelf ${
+        shelfLayout.rows === 2 ? 'is-two-rows' : 'is-one-row'
+      } ${shelfLayout.needsScroll ? 'is-scrollable' : ''}`
+    : 'category-square-grid is-smart-shelf is-ssr-default';
+
+  const shelfStyle = shelfMetrics.measured
+    ? {
+        '--cat-cols': shelfLayout.columns,
+        '--cat-card-w': shelfMetrics.isMobile
+          ? shelfLayout.needsScroll
+            ? 'calc((100% - 20px) / 3.24)'
+            : 'calc((100% - 18px) / 3)'
+          : 'clamp(114px, 10vw, 134px)',
+      }
+    : undefined;
 
   const fallbackImageByCatId = useMemo(() => {
     const map = new Map();
@@ -65,6 +143,12 @@ export function StorefrontClient({
         <HeroSlider slides={heroSlides} />
       </section>
 
+      <MarqueeBanner
+        enabled={settings?.marquee_enabled !== false}
+        text={settings?.marquee_text || ''}
+        url={settings?.marquee_url || ''}
+      />
+
       <section id="categories" className="categories-section">
         <div className="container">
           <FadeInView className="section-header-row">
@@ -76,48 +160,56 @@ export function StorefrontClient({
             </div>
           </FadeInView>
 
-          <HorizontalScroller className="category-square-grid is-slider">
-            {categories.map((cat, idx) => {
-              const cardImg =
-                (typeof cat.logo_url === 'string' && cat.logo_url.trim()) ||
-                fallbackImageByCatId.get(Number(cat.id)) ||
-                '';
+          <div ref={categoryShelfRef} className="category-shelf-measure">
+            <HorizontalScroller className={shelfClassName} style={shelfStyle}>
+              {orderedCategories.map((cat) => {
+                const isAllSystem = isSystemAllCategory(cat);
+                const cardImg =
+                  (typeof cat.logo_url === 'string' && cat.logo_url.trim()) ||
+                  (isAllSystem ? '' : fallbackImageByCatId.get(Number(cat.id)) || '');
+                const cardHref = isAllSystem
+                  ? '/products'
+                  : `/categories/${encodeURIComponent(cat.slug)}`;
 
-              return (
-                <div key={cat.id} className="category-square-card">
-                  <Link
-                    href={`/categories/${encodeURIComponent(cat.slug)}`}
-                    style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%' }}
-                    draggable={false}
+                return (
+                  <div
+                    key={cat.id}
+                    className={`category-square-card ${isAllSystem ? 'is-all-system' : ''}`}
                   >
-                    <div className="category-square-media">
-                      {cardImg ? (
-                        <ShimmerImage
-                          variant="overlay"
-                          src={cardImg}
-                          alt={cat.name}
-                          className="category-square-img"
-                          loading="lazy"
-                          draggable={false}
-                          referrerPolicy="no-referrer"
-                        />
-                      ) : (
-                        <div className="category-square-fallback">
-                          <CategoryLogo
-                            icon={cat.logo_icon || 'Package'}
-                            logoUrl=""
-                            name={cat.name}
-                            size="lg"
+                    <Link
+                      href={cardHref}
+                      style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%' }}
+                      draggable={false}
+                    >
+                      <div className="category-square-media">
+                        {cardImg ? (
+                          <ShimmerImage
+                            variant="overlay"
+                            src={cardImg}
+                            alt={cat.name}
+                            className="category-square-img"
+                            loading="lazy"
+                            draggable={false}
+                            referrerPolicy="no-referrer"
                           />
-                        </div>
-                      )}
-                    </div>
-                    <span className="category-square-name">{cat.name}</span>
-                  </Link>
-                </div>
-              );
-            })}
-          </HorizontalScroller>
+                        ) : (
+                          <div className="category-square-fallback">
+                            <CategoryLogo
+                              icon={cat.logo_icon || (isAllSystem ? 'Grid' : 'Package')}
+                              logoUrl=""
+                              name={cat.name}
+                              size="lg"
+                            />
+                          </div>
+                        )}
+                      </div>
+                      <span className="category-square-name">{cat.name}</span>
+                    </Link>
+                  </div>
+                );
+              })}
+            </HorizontalScroller>
+          </div>
         </div>
       </section>
 
@@ -154,7 +246,7 @@ export function StorefrontClient({
                 )}
                 <span className="category-tab-label">সকল পণ্য</span>
               </button>
-              {categories.map((cat) => {
+              {filterableCategories.map((cat) => {
                 const isActive = selectedCategoryId === cat.id;
                 return (
                   <button

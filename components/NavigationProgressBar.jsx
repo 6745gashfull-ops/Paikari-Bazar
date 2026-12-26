@@ -92,6 +92,7 @@ export function NavigationProgressBar() {
         nextUrl.pathname === '/checkout' ||
         nextUrl.pathname === '/track-order' ||
         nextUrl.pathname === '/referral-check' ||
+        nextUrl.pathname === '/offers-guide' ||
         nextUrl.pathname === '/privacy-policy' ||
         nextUrl.pathname === '/admin' ||
         nextUrl.pathname.startsWith('/admin/');

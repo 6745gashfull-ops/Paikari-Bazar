@@ -7,7 +7,7 @@ import { useRef } from 'react';
  * and desktop mouse click-and-drag support. Prevents accidental link/tab
  * clicks when the user drags horizontally past a small threshold.
  */
-export function HorizontalScroller({ className = '', role, ariaLabel, children }) {
+export function HorizontalScroller({ className = '', role, ariaLabel, style, children }) {
   const trackRef = useRef(null);
   const dragStateRef = useRef({
     active: false,
@@ -71,6 +71,7 @@ export function HorizontalScroller({ className = '', role, ariaLabel, children }
       className={`h-slider ${className}`.trim()}
       role={role}
       aria-label={ariaLabel}
+      style={style}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={endDrag}

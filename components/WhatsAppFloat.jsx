@@ -88,41 +88,52 @@ export function WhatsAppFloat({ socialLinks = [] }) {
         )}
       </AnimatePresence>
 
-      <button
-        type="button"
-        className={`floating-social-toggle ${open ? 'is-open' : ''}`}
-        aria-expanded={open}
-        aria-controls="floating-social-menu"
-        aria-label={open ? 'যোগাযোগ মেনু বন্ধ করুন' : 'আমাদের সাথে যোগাযোগ করুন'}
-        title={open ? 'বন্ধ করুন' : 'যোগাযোগ করুন'}
-        onClick={() => setOpen((prev) => !prev)}
-      >
-        <AnimatePresence mode="wait" initial={false}>
-          {open ? (
-            <motion.span
-              key="close"
-              className="floating-social-toggle-glyph"
-              initial={{ opacity: 0, rotate: -70, scale: 0.7 }}
-              animate={{ opacity: 1, rotate: 0, scale: 1 }}
-              exit={{ opacity: 0, rotate: 70, scale: 0.7 }}
-              transition={{ duration: 0.16, ease: EASE_EDITORIAL }}
-            >
-              <X size={20} aria-hidden="true" />
-            </motion.span>
-          ) : (
-            <motion.span
-              key="open"
-              className="floating-social-toggle-glyph"
-              initial={{ opacity: 0, rotate: 70, scale: 0.7 }}
-              animate={{ opacity: 1, rotate: 0, scale: 1 }}
-              exit={{ opacity: 0, rotate: -70, scale: 0.7 }}
-              transition={{ duration: 0.16, ease: EASE_EDITORIAL }}
-            >
-              <MessageCircle size={20} aria-hidden="true" />
-            </motion.span>
-          )}
-        </AnimatePresence>
-      </button>
+      <div className="floating-social-trigger">
+        <button
+          type="button"
+          className={`floating-social-toggle ${open ? 'is-open' : ''}`}
+          aria-expanded={open}
+          aria-controls="floating-social-menu"
+          aria-label={open ? 'যোগাযোগ মেনু বন্ধ করুন' : 'আমাদের সাথে যোগাযোগ করুন'}
+          title={open ? 'বন্ধ করুন' : 'যোগাযোগ করুন'}
+          onClick={() => setOpen((prev) => !prev)}
+        >
+          <AnimatePresence mode="wait" initial={false}>
+            {open ? (
+              <motion.span
+                key="close"
+                className="floating-social-toggle-glyph"
+                initial={{ opacity: 0, rotate: -70, scale: 0.7 }}
+                animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                exit={{ opacity: 0, rotate: 70, scale: 0.7 }}
+                transition={{ duration: 0.16, ease: EASE_EDITORIAL }}
+              >
+                <X size={20} aria-hidden="true" />
+              </motion.span>
+            ) : (
+              <motion.span
+                key="open"
+                className="floating-social-toggle-glyph"
+                initial={{ opacity: 0, rotate: 70, scale: 0.7 }}
+                animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                exit={{ opacity: 0, rotate: -70, scale: 0.7 }}
+                transition={{ duration: 0.16, ease: EASE_EDITORIAL }}
+              >
+                <MessageCircle size={20} aria-hidden="true" />
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </button>
+        <button
+          type="button"
+          className="floating-social-caption"
+          aria-expanded={open}
+          aria-controls="floating-social-menu"
+          onClick={() => setOpen((prev) => !prev)}
+        >
+          যেকোনো প্রয়োজনে
+        </button>
+      </div>
     </div>
   );
 }

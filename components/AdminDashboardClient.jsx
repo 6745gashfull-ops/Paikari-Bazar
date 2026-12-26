@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
+  BadgePercent,
   ChevronDown,
   ChevronRight,
   ChevronUp,
@@ -14,6 +15,7 @@ import {
   Images,
   LayoutDashboard,
   Link2,
+  Lock,
   LogOut,
   Menu,
   MessageSquare,
@@ -39,6 +41,7 @@ import { AdminProductModal } from './AdminProductModal';
 import { AdminCouponsTab } from './AdminCouponsTab';
 import { AdminReviewsTab } from './AdminReviewsTab';
 import { AdminPrivacyTab } from './AdminPrivacyTab';
+import { AdminOffersGuideTab } from './AdminOffersGuideTab';
 import { AdminSocialLinksTab } from './AdminSocialLinksTab';
 import { AdminFlashSaleTab } from './AdminFlashSaleTab';
 import { AdminOverviewInsights } from './AdminOverviewInsights';
@@ -58,7 +61,9 @@ import {
   formatCurrency,
   hasNonAsciiChars,
   isSafeImageUrl,
+  isSystemAllCategory,
   slugify,
+  sortCategoriesWithAllFirst,
   toBanglaDigits,
   validateAsciiSlugInput,
 } from '@/lib/commerce';
@@ -89,6 +94,7 @@ const TAB_LABELS = {
   reviews: 'রিভিউ',
   referrals: 'রেফারেল',
   social: 'সোশ্যাল লিংক',
+  offers_guide: 'রেফার ও কুপন গাইড',
   privacy: 'প্রাইভেসি ও পলিসি',
   settings: 'সেটিংস',
   github_image_config: 'GitHub ইমেজ কনফিগ',
@@ -106,6 +112,7 @@ const ADMIN_NAV_ITEMS = [
   { key: 'reviews', label: 'রিভিউ', Icon: MessageSquare },
   { key: 'referrals', label: 'রেফারেল', Icon: Share2 },
   { key: 'social', label: 'সোশ্যাল লিংক', Icon: Link2 },
+  { key: 'offers_guide', label: 'রেফার ও কুপন গাইড', Icon: BadgePercent },
   { key: 'privacy', label: 'প্রাইভেসি ও পলিসি', Icon: ShieldCheck },
   { key: 'settings', label: 'সেটিংস', Icon: Settings },
   { key: 'github_image_config', label: 'GitHub ইমেজ কনফিগ', Icon: HardDriveUpload },
@@ -391,8 +398,9 @@ export function AdminDashboardClient({ initialSettings }) {
         if (Array.isArray(revRes?.groups) && revRes?.totals) {
           setReviewData(revRes);
         }
-        if (catList[0]) {
-          setSubCatId((curr) => curr || String(catList[0].id));
+        const firstAssignable = catList.find((c) => !isSystemAllCategory(c));
+        if (firstAssignable) {
+          setSubCatId((curr) => curr || String(firstAssignable.id));
         }
         if (setRes?.settings) {
           setSettingsForm(setRes.settings);
@@ -477,8 +485,9 @@ export function AdminDashboardClient({ initialSettings }) {
       if (Array.isArray(prodRes?.products)) setProducts(prodRes.products);
       if (Array.isArray(catRes?.categories)) {
         setCategories(catRes.categories);
-        if (catRes.categories[0]) {
-          setSubCatId((curr) => curr || String(catRes.categories[0].id));
+        const firstAssignable = catRes.categories.find((c) => !isSystemAllCategory(c));
+        if (firstAssignable) {
+          setSubCatId((curr) => curr || String(firstAssignable.id));
         }
       }
       if (Array.isArray(ordRes?.orders)) setOrders(ordRes.orders);
@@ -670,6 +679,21 @@ export function AdminDashboardClient({ initialSettings }) {
     setCatFormError('');
   }
 
+  const editingCategoryIsSystem = Boolean(
+    editingCategoryId &&
+      isSystemAllCategory(categories.find((c) => Number(c.id) === Number(editingCategoryId)))
+  );
+
+  const orderedAdminCategories = useMemo(
+    () => sortCategoriesWithAllFirst(categories),
+    [categories]
+  );
+
+  const assignableCategories = useMemo(
+    () => orderedAdminCategories.filter((c) => !isSystemAllCategory(c)),
+    [orderedAdminCategories]
+  );
+
   async function handleSaveCategory(e) {
     e.preventDefault();
     setCatFormError('');
@@ -679,11 +703,13 @@ export function AdminDashboardClient({ initialSettings }) {
       Boolean(trimmedSlug) &&
       hasNonAsciiChars(editingCategoryPrevSlug) &&
       trimmedSlug === editingCategoryPrevSlug;
-    const slugCheck = validateAsciiSlugInput(trimmedSlug);
-    if (!slugCheck.ok && !keepsLegacySlug) {
-      setCatFormError(slugCheck.error);
-      showToast('error', slugCheck.error);
-      return;
+    if (!editingCategoryIsSystem) {
+      const slugCheck = validateAsciiSlugInput(trimmedSlug);
+      if (!slugCheck.ok && !keepsLegacySlug) {
+        setCatFormError(slugCheck.error);
+        showToast('error', slugCheck.error);
+        return;
+      }
     }
     setCatSaving(true);
     try {
@@ -1815,6 +1841,11 @@ export function AdminDashboardClient({ initialSettings }) {
                     )}
                   </div>
                   <form onSubmit={handleSaveCategory} className="form-grid" style={{ padding: '20px' }}>
+                    {editingCategoryIsSystem && (
+                      <div className="alert-box" role="note" style={{ fontSize: '12.5px' }}>
+                        “সকল ক্যাটাগরি” একটি সিস্টেম ক্যাটাগরি — এটির ছবি, নাম ও বিবরণ সম্পাদনা করতে পারবেন। এটি হোম পেজের ক্যাটাগরি সমূহে সবার প্রথমে দেখাবে, ক্লিক করলে <code>/products</code> পেজ খুলবে এবং এটি মুছে ফেলা যাবে না।
+                      </div>
+                    )}
                     <div className="form-row-2">
                       <div className="field-group">
                         <label htmlFor="cat_name" className="field-label">
@@ -1845,7 +1876,8 @@ export function AdminDashboardClient({ initialSettings }) {
                           id="cat_order"
                           type="number"
                           className="field-input tabular"
-                          value={catOrder}
+                          value={editingCategoryIsSystem ? '-1' : catOrder}
+                          disabled={editingCategoryIsSystem}
                           onChange={(e) => setCatOrder(e.target.value)}
                         />
                       </div>
@@ -1859,7 +1891,8 @@ export function AdminDashboardClient({ initialSettings }) {
                         id="cat_slug"
                         type="text"
                         className="field-input"
-                        value={catSlug}
+                        value={editingCategoryIsSystem ? 'all-categories' : catSlug}
+                        disabled={editingCategoryIsSystem}
                         onChange={(e) => {
                           setCatSlugTouched(true);
                           setCatSlug(e.target.value);
@@ -1867,7 +1900,9 @@ export function AdminDashboardClient({ initialSettings }) {
                         placeholder="যেমন: lighting বা home-decor"
                       />
                       <span style={{ fontSize: '12px', color: 'var(--ink-muted)' }}>
-                        {editingCategoryId &&
+                        {editingCategoryIsSystem ? (
+                          <>সিস্টেম ক্যাটাগরির লিংক সবসময় <code>/products</code> পেজে যাবে।</>
+                        ) : editingCategoryId &&
                         hasNonAsciiChars(editingCategoryPrevSlug) &&
                         catSlug.trim() === editingCategoryPrevSlug ? (
                           <>আগের স্লাগটি বাংলায় আছে — চাইলে ইংরেজি স্লাগ দিন, অথবা রেখে দিলে আগের লিংক ঠিক রেখেই আপডেট সংরক্ষণ হবে।</>
@@ -1931,52 +1966,89 @@ export function AdminDashboardClient({ initialSettings }) {
                     </h2>
                   </div>
                   <div className="subcategory-row-list">
-                    {categories.map((cat) => (
-                      <div key={cat.id} className="subcategory-row-item">
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-                          <CategoryLogo
-                            icon={cat.logo_icon}
-                            logoUrl={cat.logo_url}
-                            name={cat.name}
-                            size="sm"
-                          />
-                          <div style={{ minWidth: 0 }}>
-                            <div style={{ fontWeight: 700 }}>{cat.name}</div>
-                            <div style={{ fontSize: '12.5px', color: 'var(--ink-muted)' }} className="tabular">
-                              <code>/{cat.slug}</code> · {toBanglaDigits(cat.product_count ?? 0)}টি পণ্য ·{' '}
-                              {toBanglaDigits((cat.subcategories || []).length)}টি সাব-ক্যাটাগরি
+                    {orderedAdminCategories.map((cat) => {
+                      const isSystemCat = isSystemAllCategory(cat);
+                      return (
+                        <div key={cat.id} className="subcategory-row-item">
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+                            <CategoryLogo
+                              icon={cat.logo_icon || (isSystemCat ? 'Grid' : 'Package')}
+                              logoUrl={cat.logo_url}
+                              name={cat.name}
+                              size="sm"
+                            />
+                            <div style={{ minWidth: 0 }}>
+                              <div style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                                <span>{cat.name}</span>
+                                {isSystemCat && (
+                                  <span
+                                    style={{
+                                      fontSize: '11px',
+                                      fontWeight: 700,
+                                      padding: '1px 7px',
+                                      borderRadius: '999px',
+                                      background: 'var(--accent-soft, #f7def2)',
+                                      color: 'var(--accent-secondary, #52087f)',
+                                      border: '1px solid var(--border-strong, #d9b3d4)',
+                                    }}
+                                  >
+                                    সিস্টেম
+                                  </span>
+                                )}
+                              </div>
+                              <div style={{ fontSize: '12.5px', color: 'var(--ink-muted)' }} className="tabular">
+                                {isSystemCat ? (
+                                  <>
+                                    <code>/products</code> · মোট {toBanglaDigits(cat.product_count ?? 0)}টি পণ্য · মুছে ফেলা যাবে না
+                                  </>
+                                ) : (
+                                  <>
+                                    <code>/{cat.slug}</code> · {toBanglaDigits(cat.product_count ?? 0)}টি পণ্য ·{' '}
+                                    {toBanglaDigits((cat.subcategories || []).length)}টি সাব-ক্যাটাগরি
+                                  </>
+                                )}
+                              </div>
                             </div>
                           </div>
-                        </div>
-                        <div style={{ display: 'inline-flex', gap: '6px', flexShrink: 0 }}>
-                          <button
-                            type="button"
-                            className="btn btn-outline btn-sm"
-                            onClick={() => startEditCategory(cat)}
-                          >
-                            সম্পাদনা
-                          </button>
-                          {confirmDeleteCatId === cat.id ? (
+                          <div style={{ display: 'inline-flex', gap: '6px', flexShrink: 0, alignItems: 'center' }}>
                             <button
                               type="button"
-                              className="btn btn-danger btn-sm"
-                              onClick={() => handleDeleteCategory(cat.id)}
+                              className="btn btn-outline btn-sm"
+                              onClick={() => startEditCategory(cat)}
                             >
-                              নিশ্চিত
+                              সম্পাদনা
                             </button>
-                          ) : (
-                            <button
-                              type="button"
-                              className="btn btn-danger btn-sm"
-                              onClick={() => setConfirmDeleteCatId(cat.id)}
-                              aria-label="মুছে ফেলুন"
-                            >
-                              <Trash2 size={13} aria-hidden="true" />
-                            </button>
-                          )}
+                            {isSystemCat ? (
+                              <span
+                                className="btn btn-ghost btn-sm"
+                                title="সিস্টেম ক্যাটাগরি মুছে ফেলা যাবে না"
+                                aria-label="সিস্টেম ক্যাটাগরি — মুছে ফেলা যাবে না"
+                                style={{ pointerEvents: 'none', opacity: 0.65 }}
+                              >
+                                <Lock size={13} aria-hidden="true" />
+                              </span>
+                            ) : confirmDeleteCatId === cat.id ? (
+                              <button
+                                type="button"
+                                className="btn btn-danger btn-sm"
+                                onClick={() => handleDeleteCategory(cat.id)}
+                              >
+                                নিশ্চিত
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                className="btn btn-danger btn-sm"
+                                onClick={() => setConfirmDeleteCatId(cat.id)}
+                                aria-label="মুছে ফেলুন"
+                              >
+                                <Trash2 size={13} aria-hidden="true" />
+                              </button>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </section>
               </div>
@@ -2011,7 +2083,7 @@ export function AdminDashboardClient({ initialSettings }) {
                           onChange={(e) => setSubCatId(e.target.value)}
                           required
                         >
-                          {categories.map((cat) => (
+                          {assignableCategories.map((cat) => (
                             <option key={cat.id} value={cat.id}>
                               {cat.name}
                             </option>
@@ -2640,6 +2712,59 @@ export function AdminDashboardClient({ initialSettings }) {
                     <span>আমার রেফার লিঙ্ক দেখান</span>
                   </label>
                 </div>
+
+                <div
+                  style={{
+                    marginTop: '14px',
+                    paddingTop: '14px',
+                    borderTop: '1px solid var(--border-subtle)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '12px',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+                    <strong style={{ fontSize: '14px', color: 'var(--accent-secondary)' }}>
+                      ব্যানারের নিচের মার্কি (স্ক্রলিং) বার
+                    </strong>
+                    <label className="checkbox-row">
+                      <input
+                        type="checkbox"
+                        checked={settingsForm.marquee_enabled !== false}
+                        onChange={(e) => updateSettingField('marquee_enabled', e.target.checked)}
+                      />
+                      <span>মার্কি বার দেখান</span>
+                    </label>
+                  </div>
+                  <div className="form-row-2">
+                    <div className="field-group">
+                      <label htmlFor="set_marquee_text" className="field-label">
+                        মার্কি বারের লেখা
+                      </label>
+                      <input
+                        id="set_marquee_text"
+                        type="text"
+                        className="field-input"
+                        value={settingsForm.marquee_text || ''}
+                        onChange={(e) => updateSettingField('marquee_text', e.target.value)}
+                        placeholder="যেমন: রেফার করে আয় করুন বিশেষ % কমিশন! বিস্তারিত জানতে ক্লিক করুন →"
+                      />
+                    </div>
+                    <div className="field-group">
+                      <label htmlFor="set_marquee_url" className="field-label">
+                        ক্লিক করলে যে লিংকে যাবে <span className="field-optional">(ঐচ্ছিক)</span>
+                      </label>
+                      <input
+                        id="set_marquee_url"
+                        type="text"
+                        className="field-input"
+                        value={settingsForm.marquee_url || ''}
+                        onChange={(e) => updateSettingField('marquee_url', e.target.value)}
+                        placeholder="/offers-guide অথবা https://..."
+                      />
+                    </div>
+                  </div>
+                </div>
               </div>
 
               <div className="settings-group" style={{ borderBottom: 'none' }}>
@@ -2772,6 +2897,17 @@ export function AdminDashboardClient({ initialSettings }) {
               showToast={showToast}
               onUnauthorized={handleUnauthorized}
               onOpenGitHubConfig={() => setActiveTab('github_image_config')}
+            />
+          )}
+
+          {/* ================= OFFERS GUIDE TAB ================= */}
+          {activeTab === 'offers_guide' && (
+            <AdminOffersGuideTab
+              token={token}
+              initialSettings={settingsForm}
+              showToast={showToast}
+              onUnauthorized={handleUnauthorized}
+              onSaved={(nextSettings) => setSettingsForm(nextSettings)}
             />
           )}
 
@@ -2930,7 +3066,7 @@ export function AdminDashboardClient({ initialSettings }) {
           <AdminProductModal
             key={editingProduct?.id ? `edit-${editingProduct.id}` : 'new-product'}
             product={editingProduct}
-            categories={categories}
+            categories={assignableCategories}
             token={token}
             currencySymbol={currencySymbol}
             onClose={() => {
@@ -3099,7 +3235,7 @@ function HeroSlidesTabView({
                   )}
                   <div className="admin-slide-preview-btns">
                     <span className="admin-slide-preview-btn is-primary">দেখুন</span>
-                    <span className="admin-slide-preview-btn">সকল ক্যাটাগরি</span>
+                    <span className="admin-slide-preview-btn">সকল পণ্য</span>
                   </div>
                 </div>
               </div>

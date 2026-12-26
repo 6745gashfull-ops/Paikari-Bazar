@@ -45,6 +45,16 @@ CREATE TABLE IF NOT EXISTS settings (
   flash_sale_cta_label VARCHAR(40) NOT NULL DEFAULT 'অফার দেখুন',
   flash_sale_cta_url VARCHAR(300) NOT NULL DEFAULT '#catalog',
   flash_sale_ends_at TEXT NOT NULL DEFAULT '',
+  marquee_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  marquee_text VARCHAR(300) NOT NULL DEFAULT '',
+  marquee_url VARCHAR(300) NOT NULL DEFAULT '/offers-guide',
+  offers_guide_title VARCHAR(160) NOT NULL DEFAULT 'রেফার ও কুপন সিস্টেম গাইড',
+  offers_guide_subtitle VARCHAR(260) NOT NULL DEFAULT '',
+  offers_guide_referral_title VARCHAR(140) NOT NULL DEFAULT 'রেফারেল কমিশন সিস্টেম',
+  offers_guide_referral_body TEXT NOT NULL DEFAULT '',
+  offers_guide_coupon_title VARCHAR(140) NOT NULL DEFAULT 'কুপন ডিসকাউন্ট সিস্টেম',
+  offers_guide_coupon_body TEXT NOT NULL DEFAULT '',
+  offers_guide_note VARCHAR(400) NOT NULL DEFAULT '',
   referral_order_amount NUMERIC(12, 2) NOT NULL DEFAULT 100 CHECK (referral_order_amount > 0),
   referral_commission NUMERIC(12, 2) NOT NULL DEFAULT 20 CHECK (referral_commission >= 0),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -206,3 +216,14 @@ CREATE INDEX IF NOT EXISTS idx_product_reviews_product ON product_reviews(produc
 CREATE INDEX IF NOT EXISTS idx_coupons_code ON coupons(code);
 CREATE INDEX IF NOT EXISTS idx_social_links_order ON social_links(sort_order ASC, id ASC);
 CREATE INDEX IF NOT EXISTS idx_rate_limits_expires ON rate_limits(expires_at);
+
+INSERT INTO categories (name, slug, description, logo_icon, logo_url, display_order)
+VALUES (
+  'সকল ক্যাটাগরি',
+  'all-categories',
+  'সব ক্যাটাগরি ও সাব-ক্যাটাগরির সকল পণ্য এক জায়গায় দেখুন।',
+  'Grid',
+  '',
+  -1
+)
+ON CONFLICT DO NOTHING;

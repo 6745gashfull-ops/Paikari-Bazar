@@ -1,5 +1,6 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { CategoryPageClient } from '@/components/CategoryPageClient';
+import { ALL_CATEGORIES_SLUG, isSystemAllCategory } from '@/lib/commerce';
 import {
   getCategoryBySlug,
   getSiteSettings,
@@ -12,12 +13,18 @@ import { resolveSiteOrigin, serializeJsonLd, toAbsoluteSeoUrl } from '@/lib/seo'
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params, searchParams }) {
-  const [{ slug }, resolvedSearch, origin, settings, category] = await Promise.all([
-    params,
+  const { slug } = await params;
+  if (String(slug || '').trim().toLowerCase() === ALL_CATEGORIES_SLUG) {
+    return {
+      title: 'সকল পণ্য',
+      alternates: { canonical: '/products' },
+    };
+  }
+  const [resolvedSearch, origin, settings, category] = await Promise.all([
     searchParams,
     resolveSiteOrigin(),
     getSiteSettings(),
-    getCategoryBySlug((await params).slug),
+    getCategoryBySlug(slug),
   ]);
   const siteName = settings?.site_name || 'পাইকারি বাজার';
   if (!category) {
@@ -72,6 +79,9 @@ export async function generateMetadata({ params, searchParams }) {
 
 export default async function CategoryPage({ params, searchParams }) {
   const [{ slug }, resolvedSearch] = await Promise.all([params, searchParams]);
+  if (String(slug || '').trim().toLowerCase() === ALL_CATEGORIES_SLUG) {
+    redirect('/products');
+  }
   const [origin, settings, category, allCategories] = await Promise.all([
     resolveSiteOrigin(),
     getSiteSettings(),
@@ -81,6 +91,9 @@ export default async function CategoryPage({ params, searchParams }) {
 
   if (!category) {
     notFound();
+  }
+  if (isSystemAllCategory(category)) {
+    redirect('/products');
   }
 
   const rawProducts = await listProducts({

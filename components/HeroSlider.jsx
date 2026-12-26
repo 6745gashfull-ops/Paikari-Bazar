@@ -186,13 +186,13 @@ export function HeroSlider({ slides = [] }) {
                       </motion.div>
                     )}
                     <motion.div whileHover={{ y: -1 }} whileTap={{ scale: 0.96 }} transition={SPRING_SNAPPY}>
-                      <a
-                        href="#categories"
+                      <Link
+                        href="/products"
                         className="btn hero-slide-btn-secondary"
                         draggable={false}
                       >
-                        সকল ক্যাটাগরি
-                      </a>
+                        সকল পণ্য
+                      </Link>
                     </motion.div>
                   </div>
                 </motion.div>
