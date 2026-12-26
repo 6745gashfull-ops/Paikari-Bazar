@@ -9071,7 +9071,7 @@ img.pb-shimmer-inline.is-loaded {
   display: flex;
   width: max-content;
   will-change: transform;
-  animation: hero-marquee-scroll 28s linear infinite;
+  animation: hero-marquee-scroll 45s linear infinite;
 }
 
 .hero-marquee-bar:hover .hero-marquee-track,
