@@ -16,7 +16,7 @@ export async function POST(request) {
       return NextResponse.json({ error: result.error }, { status: result.status || 400 });
     }
     return NextResponse.json(
-      { payout: result.payout, dashboard: result.dashboard },
+      { payout: result.payout, coupon: result.coupon || null, dashboard: result.dashboard },
       { status: 201 }
     );
   } catch {

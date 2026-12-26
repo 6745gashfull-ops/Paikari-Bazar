@@ -6663,10 +6663,20 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  align-items: flex-end;
+  align-items: center;
+}
+
+.floating-social-anchor {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .floating-social-menu {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  right: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -6675,10 +6685,11 @@ body {
 
 .floating-social-item {
   display: inline-flex;
+  flex-direction: row-reverse;
   align-items: center;
   gap: 8px;
   height: 38px;
-  padding: 4px 12px 4px 5px;
+  padding: 4px 8px 4px 12px;
   border-radius: 999px;
   background: linear-gradient(135deg, #fde8f6 0%, #f1defc 100%);
   border: 1.5px solid #d89ad9;
@@ -6761,10 +6772,15 @@ body {
   }
 
   .floating-social-menu {
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 8px);
+    align-items: center;
     gap: 6px;
   }
 
   .floating-social-item {
+    flex-direction: row;
     width: 40px;
     height: 40px;
     padding: 0;

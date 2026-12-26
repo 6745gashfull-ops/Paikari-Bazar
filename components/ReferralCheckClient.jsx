@@ -2,12 +2,14 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ChevronRight, Search, Share2, Wallet } from 'lucide-react';
+import { ChevronRight, MessageCircle, Search, Share2, Wallet } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { EASE_EDITORIAL, STAGGER_CONTAINER, STAGGER_ITEM } from './MotionPrimitives';
+import { OPEN_SOCIAL_FLOAT_EVENT } from './WhatsAppFloat';
 import {
   ORDER_STATUS_LABELS,
   formatCurrency,
+  roundMoney,
   toBanglaDigits,
   validateReferralCheckPayload,
 } from '@/lib/commerce';
@@ -193,6 +195,37 @@ export function ReferralCheckClient({ settings }) {
                     {formatCurrency(partner.payable_commission, currency)}
                   </p>
                   <p className="kpi-sub">পরিশোধের অপেক্ষায়</p>
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '8px',
+                      marginTop: '10px',
+                      paddingTop: '10px',
+                      borderTop: '1px solid var(--border-subtle)',
+                      flexWrap: 'wrap',
+                    }}
+                  >
+                    <span
+                      style={{
+                        fontSize: '12px',
+                        color: 'var(--ink-secondary)',
+                        lineHeight: 1.4,
+                      }}
+                    >
+                      কমিশনের টাকা পেতে যোগাযোগ করুন
+                    </span>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      style={{ padding: '6px 10px', fontSize: '12px', whiteSpace: 'nowrap' }}
+                      onClick={() => window.dispatchEvent(new CustomEvent(OPEN_SOCIAL_FLOAT_EVENT))}
+                    >
+                      <MessageCircle size={13} aria-hidden="true" />
+                      <span>যোগাযোগ</span>
+                    </button>
+                  </div>
                 </motion.div>
                 <motion.div variants={STAGGER_ITEM} className="kpi-card">
                   <p className="kpi-label">মোট পরিশোধিত</p>
@@ -233,10 +266,10 @@ export function ReferralCheckClient({ settings }) {
                     <table className="data-table">
                       <thead>
                         <tr>
-                          <th>অর্ডার</th>
                           <th>তারিখ</th>
                           <th>অবস্থা</th>
                           <th className="is-right">পণ্যের মূল্য</th>
+                          <th className="is-right">কমিশন</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -247,28 +280,48 @@ export function ReferralCheckClient({ settings }) {
                             </td>
                           </tr>
                         ) : (
-                          partner.orders.map((ord) => (
-                            <tr key={ord.order_number}>
-                              <td>
-                                <strong className="tabular">{ord.order_number}</strong>
-                                <div className="table-sub-note">{ord.customer_hint}</div>
-                              </td>
-                              <td>{formatBanglaDate(ord.created_at)}</td>
-                              <td>
-                                <span className={`status-text status-${ord.status}`}>
-                                  {ORDER_STATUS_LABELS[ord.status] || ord.status}
-                                </span>
-                                <div className="table-sub-note">
-                                  {ord.status === 'delivered'
-                                    ? 'কমিশনে যুক্ত হয়েছে'
-                                    : 'ডেলিভারি হলে কমিশন যোগ হবে'}
-                                </div>
-                              </td>
-                              <td className="is-right tabular" style={{ fontWeight: 600 }}>
-                                {formatCurrency(ord.product_value, currency)}
-                              </td>
-                            </tr>
-                          ))
+                          partner.orders.map((ord) => {
+                            const safeRuleOrder = Math.max(1, roundMoney(Number(rule.order_amount) || 100));
+                            const safeRuleComm = Math.max(0, roundMoney(Number(rule.commission) || 0));
+                            const productVal = Math.max(0, roundMoney(Number(ord.product_value) || 0));
+                            const ordCommission =
+                              safeRuleComm > 0
+                                ? roundMoney((productVal * safeRuleComm) / safeRuleOrder)
+                                : 0;
+                            const isDelivered = ord.status === 'delivered';
+
+                            return (
+                              <tr key={ord.order_number}>
+                                <td>{formatBanglaDate(ord.created_at)}</td>
+                                <td>
+                                  <span className={`status-text status-${ord.status}`}>
+                                    {ORDER_STATUS_LABELS[ord.status] || ord.status}
+                                  </span>
+                                  <div className="table-sub-note">
+                                    {isDelivered
+                                      ? 'কমিশনে যুক্ত হয়েছে'
+                                      : 'ডেলিভারি হলে কমিশন যোগ হবে'}
+                                  </div>
+                                </td>
+                                <td className="is-right tabular" style={{ fontWeight: 600 }}>
+                                  {formatCurrency(ord.product_value, currency)}
+                                </td>
+                                <td className="is-right tabular">
+                                  <span
+                                    style={{
+                                      fontWeight: 700,
+                                      color: isDelivered ? 'var(--accent)' : 'var(--ink-muted)',
+                                    }}
+                                  >
+                                    {formatCurrency(ordCommission, currency)}
+                                  </span>
+                                  <div className="table-sub-note">
+                                    {isDelivered ? 'অর্জিত' : 'সম্ভাব্য'}
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })
                         )}
                       </tbody>
                     </table>

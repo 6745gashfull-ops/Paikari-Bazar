@@ -62,6 +62,7 @@ import {
   hasNonAsciiChars,
   isSafeImageUrl,
   isSystemAllCategory,
+  normalizeCouponCode,
   slugify,
   sortCategoriesWithAllFirst,
   toBanglaDigits,
@@ -81,7 +82,7 @@ function downloadCsvFile(filename, csvContent) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-const PAYOUT_METHODS = ['বিকাশ', 'নগদ', 'রকেট', 'ব্যাংক ট্রান্সফার', 'নগদ টাকা'];
+const PAYOUT_METHODS = ['বিকাশ', 'নগদ', 'রকেট', 'ব্যাংক ট্রান্সফার', 'নগদ টাকা', 'কুপন কোড'];
 
 const TAB_LABELS = {
   overview: 'ওভারভিউ',
@@ -248,6 +249,7 @@ export function AdminDashboardClient({ initialSettings }) {
   const [payoutModalRow, setPayoutModalRow] = useState(null);
   const [payoutAmountTaka, setPayoutAmountTaka] = useState('');
   const [payoutMethod, setPayoutMethod] = useState('বিকাশ');
+  const [payoutCouponCode, setPayoutCouponCode] = useState('');
   const [payoutNote, setPayoutNote] = useState('');
   const [payoutSaving, setPayoutSaving] = useState(false);
   const [confirmDeletePayoutId, setConfirmDeletePayoutId] = useState(null);
@@ -1117,6 +1119,7 @@ export function AdminDashboardClient({ initialSettings }) {
     const defaultTaka = Number(row?.payable_commission) || 0;
     setPayoutAmountTaka(defaultTaka > 0 ? String(defaultTaka) : '');
     setPayoutMethod('বিকাশ');
+    setPayoutCouponCode('');
     setPayoutNote('');
   }
 
@@ -1128,6 +1131,12 @@ export function AdminDashboardClient({ initialSettings }) {
       showToast('error', 'পরিশোধের সঠিক পরিমাণ লিখুন।');
       return;
     }
+    const isCouponPayout = payoutMethod === 'কুপন কোড';
+    const cleanCouponCode = isCouponPayout ? normalizeCouponCode(payoutCouponCode) : '';
+    if (isCouponPayout && cleanCouponCode.length < 2) {
+      showToast('error', 'অনুগ্রহ করে কমপক্ষে ২ অক্ষরের একটি সঠিক কুপন কোড লিখুন।');
+      return;
+    }
     setPayoutSaving(true);
     try {
       const { res, data, unauthorized } = await adminFetch('/api/admin/referrals/payouts', {
@@ -1137,6 +1146,7 @@ export function AdminDashboardClient({ initialSettings }) {
           referral_number: payoutModalRow.referral_number,
           amount,
           payment_method: payoutMethod,
+          coupon_code: isCouponPayout ? cleanCouponCode : undefined,
           note: payoutNote,
         }),
       });
@@ -1150,8 +1160,14 @@ export function AdminDashboardClient({ initialSettings }) {
       }
       setPayoutModalRow(null);
       setPayoutAmountTaka('');
+      setPayoutCouponCode('');
       setPayoutNote('');
-      showToast('ok', 'কমিশন পরিশোধ সংরক্ষণ হয়েছে এবং সমানুপাতিক অর্ডার মূল্য কাটা হয়েছে।');
+      showToast(
+        'ok',
+        data.coupon?.code
+          ? `কমিশন পরিশোধ হয়েছে এবং কুপন কোড (${data.coupon.code}) তৈরি হয়েছে।`
+          : 'কমিশন পরিশোধ সংরক্ষণ হয়েছে এবং সমানুপাতিক অর্ডার মূল্য কাটা হয়েছে।'
+      );
     } catch {
       showToast('error', 'নেটওয়ার্ক সমস্যা হয়েছে।');
     } finally {
@@ -3112,10 +3128,12 @@ export function AdminDashboardClient({ initialSettings }) {
             currencySymbol={currencySymbol}
             amountTaka={payoutAmountTaka}
             paymentMethod={payoutMethod}
+            couponCode={payoutCouponCode}
             note={payoutNote}
             saving={payoutSaving}
             onChangeAmount={setPayoutAmountTaka}
             onChangeMethod={setPayoutMethod}
+            onChangeCouponCode={setPayoutCouponCode}
             onChangeNote={setPayoutNote}
             onClose={() => setPayoutModalRow(null)}
             onSubmit={handleSubmitPayout}
@@ -3548,7 +3566,7 @@ function ReferralRowGroup({
     <>
       <tr>
         <td className="tabular" style={{ fontWeight: 700 }}>
-          {toBanglaDigits(row.referral_number)}
+          {String(row.referral_number || '')}
         </td>
         <td className="is-right tabular">{toBanglaDigits(row.order_count)}টি</td>
         <td className="is-right tabular">
@@ -3687,14 +3705,19 @@ function ReferralPayoutModal({
   currencySymbol,
   amountTaka,
   paymentMethod,
+  couponCode,
   note,
   saving,
   onChangeAmount,
   onChangeMethod,
+  onChangeCouponCode,
   onChangeNote,
   onClose,
   onSubmit,
 }) {
+  const isCouponPayout = paymentMethod === 'কুপন কোড';
+  const cleanCouponCode = isCouponPayout ? normalizeCouponCode(couponCode) : '';
+  const invalidCoupon = isCouponPayout && cleanCouponCode.length < 2;
   const amount = Math.max(0, Math.round((Number(amountTaka) || 0) * 100) / 100);
   const deductedOrder = computePayoutDeduction(
     amount,
@@ -3816,6 +3839,28 @@ function ReferralPayoutModal({
             </select>
           </div>
 
+          {isCouponPayout && (
+            <div className="field-group">
+              <label htmlFor="payout_coupon_code" className="field-label">
+                কুপন কোড *
+              </label>
+              <input
+                id="payout_coupon_code"
+                type="text"
+                maxLength={50}
+                className="field-input tabular"
+                value={couponCode}
+                onChange={(e) => onChangeCouponCode(e.target.value.toUpperCase())}
+                placeholder="যেমন: REF300"
+                autoComplete="off"
+                required
+              />
+              <span className="field-optional" style={{ fontSize: '12px', color: 'var(--ink-muted)' }}>
+                একবার ব্যবহারযোগ্য, মেয়াদহীন এবং শুধু {String(row.referral_number || '')} নম্বরের চেকআউটে প্রযোজ্য হবে।
+              </span>
+            </div>
+          )}
+
           <div className="field-group">
             <label htmlFor="payout_note" className="field-label">
               ট্রানজেকশন আইডি / নোট <span className="field-optional">(ঐচ্ছিক)</span>
@@ -3826,7 +3871,7 @@ function ReferralPayoutModal({
               className="field-input"
               value={note}
               onChange={(e) => onChangeNote(e.target.value)}
-              placeholder="যেমন: বিকাশ ট্রানজেকশন আইডি"
+              placeholder={isCouponPayout ? 'যেমন: রেফারেল কমিশন কুপন' : 'যেমন: বিকাশ ট্রানজেকশন আইডি'}
             />
           </div>
 
@@ -3858,7 +3903,7 @@ function ReferralPayoutModal({
             <button
               type="submit"
               className="btn btn-primary"
-              disabled={saving || overLimit || amount <= 0}
+              disabled={saving || overLimit || amount <= 0 || invalidCoupon}
             >
               {saving ? 'সংরক্ষণ হচ্ছে...' : 'কমিশন পরিশোধ নিশ্চিত করুন'}
             </button>
